@@ -15,9 +15,9 @@ The owner installed `v1.0.0-rc.1`'s bundle by hand, as an operator would ([0157]
 1. **Every release bundle has a `README.md` at its top** that greets the operator and points to `docs/install.md`. *(The owner's choice)*
 2. **It ships in 1.0.0**, from `v1.0.0-rc.2`, not in 1.1.0 as first planned. *(The owner's choice)*
 3. **It's short and points to the guide**, rather than copying it: what Musical Chairs and the bundle are, `sudo bin/musical-chairs install`, a table of what's in the folder, and where to get help. English only, like the guide. *(Claude's choice)*
-4. **It's made from `deploy/bundle-readme.md`**, with the version filled in by `deploy/bundle.sh`, and the bundle test checks it names the release and links the guide. *(Claude's choice)*
+4. **It's made from `deploy/bundle-readme.md`**, with the version filled in by `deploy/bundle.sh`, and the bundle test checks it names the release, links the guide and lists every top-level entry of the bundle. *(Claude's choice)*
 
 ## Consequences
 - `deploy/README.md`'s table of the bundle, `install.md`'s first paragraph and 1.0.0's notes mention the README.
 - A change to `deploy/bundle-readme.md` runs a release dry run on its PR, like the bundle's other files.
-- When the bundle's contents change, the README's table changes with them.
+- When the bundle's contents change, the README's table changes with them. The bundle test fails if a top-level entry is missing from it.
