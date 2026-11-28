@@ -56,6 +56,10 @@ dir="$(find "$tmp" -mindepth 1 -maxdepth 1 -type d -name 'musical-chairs-*')"
 version="$(cat "$dir/VERSION")"
 expect "README.md names this release" "$(head -1 "$dir/README.md")" "# Musical Chairs $version"
 expect "README.md links docs/install.md" "$(cat "$dir/README.md")" "(docs/install.md)"
+for entry in "$dir"/*; do
+  name="$(basename "$entry")"
+  [[ "$name" == README.md ]] || expect "README.md lists $name" "$(cat "$dir/README.md")" "\`$name"
+done
 
 echo "== Install $version with musical-chairs install (docs/0107)"
 openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=localhost \

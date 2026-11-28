@@ -25,4 +25,4 @@ It checks the bundle, asks where users will reach Musical Chairs, whether it ser
 | `LICENSE` | The license |
 
 ## Help
-See [Support](docs/install.md#support) in the installation guide. When you ask for help, include the output of `musical-chairs status`.
+See [Support](docs/install.md#support) in the installation guide. When you ask for help, include the output of `/opt/musical_chairs/bin/musical-chairs status`, or the same command in the folder you installed to: the installer prints its path when it finishes.
