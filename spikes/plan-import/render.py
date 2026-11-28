@@ -2,7 +2,10 @@
 
 - clean.png: a clean image, as if exported from CAD;
 - rough.jpg: the same plan, slightly tilted and blurred, with a scanned look;
-- plan.pdf: a PDF that holds the lines, as a CAD or Visio export does.
+- plan.pdf: a PDF that holds the lines, as a CAD or Visio export does;
+- clean-prepared.png and rough-prepared.jpg: the two images as a user leaves them after the
+  preparation checklist (skill/prepare.md), done perfectly: no text, furniture or columns, and
+  one dimension and the scale bar kept.
 
 Furniture, room names, dimensions and a scale bar are drawn too, because real plans have them
 and the import must cope with them. meta.json says how millimetres map to pixels in each version,
@@ -57,7 +60,7 @@ def strip(p: tuple[float, float], q: tuple[float, float], width: float, extend: 
     return np.array([(px + nx, py + ny), (qx + nx, qy + ny), (qx - nx, qy - ny), (px - nx, py - ny)])
 
 
-def draw(floor: dict[str, Any], ax: Any) -> None:
+def draw(floor: dict[str, Any], ax: Any, prepared: bool = False) -> None:
     walls = {w["id"]: w for w in floor["wall"]}
     line = {"color": "black", "linewidth": 0.6}
     # Walls are drawn in solid pieces between their openings, as a CAD export draws them, so a
@@ -87,6 +90,8 @@ def draw(floor: dict[str, Any], ax: Any) -> None:
             leaf = (p[0] + r * math.cos(math.radians(angle + 90)), p[1] + r * math.sin(math.radians(angle + 90)))
             ax.plot([p[0], leaf[0]], [p[1], leaf[1]], **line)
             ax.add_patch(Arc(p, 2 * r, 2 * r, theta1=angle, theta2=angle + 90, **line))
+    if prepared:
+        return
     for c in floor.get("column", []):
         ax.add_patch(Polygon(c["footprint"], color="black", lw=0))
     for obj in floor["object"]:
@@ -109,7 +114,7 @@ def draw(floor: dict[str, Any], ax: Any) -> None:
         ax.text(sum(xs) / 4, max(ys) - 500, z["name"].upper(), ha="center", va="top", fontsize=7, family="sans-serif")
 
 
-def dimensions(floor: dict[str, Any], ax: Any) -> tuple[float, float]:
+def dimensions(floor: dict[str, Any], ax: Any, prepared: bool = False) -> tuple[float, float]:
     xs = [p[0] for w in floor["wall"] for p in (w["a"], w["b"])]
     ys = [p[1] for w in floor["wall"] for p in (w["a"], w["b"])]
     width, depth = max(xs) - min(xs), max(ys) - min(ys)
@@ -120,21 +125,24 @@ def dimensions(floor: dict[str, Any], ax: Any) -> tuple[float, float]:
         ax.plot([x, x], [y - 250, y + 250], **style)
     ax.text((min(xs) + max(xs)) / 2, y + 150, f"{width:,}".replace(",", " "), ha="center", va="bottom", fontsize=7)
     x = min(xs) - 1500
-    ax.plot([x, x], [min(ys), max(ys)], **style)
-    for yy in (min(ys), max(ys)):
-        ax.plot([x - 250, x + 250], [yy, yy], **style)
-    ax.text(x - 150, (min(ys) + max(ys)) / 2, f"{depth:,}".replace(",", " "), rotation=90, ha="right", va="center", fontsize=7)
+    if not prepared:
+        ax.plot([x, x], [min(ys), max(ys)], **style)
+        for yy in (min(ys), max(ys)):
+            ax.plot([x - 250, x + 250], [yy, yy], **style)
+        ax.text(x - 150, (min(ys) + max(ys)) / 2, f"{depth:,}".replace(",", " "), rotation=90, ha="right", va="center", fontsize=7)
     bar_x, bar_y = max(xs) - 5000, min(ys) - 2400
     for n in range(5):
         ax.add_patch(Rectangle((bar_x + n * 1000, bar_y), 1000, 200, color="black" if n % 2 == 0 else "white", ec="black", lw=0.5))
     ax.text(bar_x, bar_y - 150, "0", ha="center", va="top", fontsize=6)
     ax.text(bar_x + 5000, bar_y - 150, "5 m", ha="center", va="top", fontsize=6)
+    if prepared:
+        return width, depth
     title = floor["name"].replace("-", " ").title()
     ax.text(min(xs), max(ys) + 1200, f"{title}  —  plan, dimensions in mm", fontsize=9, va="bottom")
     return width, depth
 
 
-def render(floor: dict[str, Any]) -> dict[str, Any]:
+def figure(floor: dict[str, Any], prepared: bool) -> tuple[Any, list[float], tuple[int, int]]:
     xs = [p[0] for w in floor["wall"] for p in (w["a"], w["b"])]
     ys = [p[1] for w in floor["wall"] for p in (w["a"], w["b"])]
     x0, y0 = min(xs) - MARGIN, min(ys) - MARGIN
@@ -146,12 +154,20 @@ def render(floor: dict[str, Any]) -> dict[str, Any]:
     ax.set_ylim(y0, y1)
     ax.set_aspect("equal")
     ax.axis("off")
-    draw(floor, ax)
-    dimensions(floor, ax)
+    draw(floor, ax, prepared)
+    dimensions(floor, ax, prepared)
+    return fig, [x0, y0, x1, y1], (w_px, h_px)
+
+
+def render(floor: dict[str, Any]) -> dict[str, Any]:
     out = OUT / floor["name"]
     out.mkdir(parents=True, exist_ok=True)
+    fig, (x0, _, _, y1), (w_px, h_px) = figure(floor, prepared=False)
     fig.savefig(out / "clean.png", dpi=100)
     fig.savefig(out / "plan.pdf")
+    plt.close(fig)
+    fig, _, _ = figure(floor, prepared=True)
+    fig.savefig(out / "clean-prepared.png", dpi=100)
     plt.close(fig)
     # mm -> clean px: (x - x0) * s, (y1 - y) * s
     s = PX_PER_M / 1000
@@ -161,8 +177,10 @@ def render(floor: dict[str, Any]) -> dict[str, Any]:
     to_pdf = [[s * p, 0, -x0 * s * p], [0, -s * p, y1 * s * p]]
     rough, to_rough = roughen(out / "clean.png", seed=len(floor["name"]))
     cv2.imwrite(str(out / "rough.jpg"), rough, [cv2.IMWRITE_JPEG_QUALITY, 55])
+    rough, _ = roughen(out / "clean-prepared.png", seed=len(floor["name"]))
+    cv2.imwrite(str(out / "rough-prepared.jpg"), rough, [cv2.IMWRITE_JPEG_QUALITY, 55])
     to_rough_mm = (np.array(to_rough + [[0, 0, 1]]) @ np.array(to_clean + [[0, 0, 1]]))[:2].tolist()
-    meta = {"clean.png": to_clean, "plan.pdf": to_pdf, "rough.jpg": to_rough_mm, "size_px": [w_px, h_px]}
+    meta = {"clean.png": to_clean, "plan.pdf": to_pdf, "rough.jpg": to_rough_mm, "clean-prepared.png": to_clean, "rough-prepared.jpg": to_rough_mm, "size_px": [w_px, h_px]}
     (out / "meta.json").write_text(json.dumps(meta, indent=1))
     return meta
 

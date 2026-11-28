@@ -1,0 +1,89 @@
+---
+name: import-floor-plan
+description: Import a floor plan image or PDF into Musical Chairs as a draft floor - walls, doors and windows only. The user prepares the image, a script finds the lines, you name them and read the scale, asking the user only what the drawing doesn't say. Spike version, for the demo.
+---
+
+# Import a floor plan
+
+You turn a floor plan into walls, doors and windows on a new draft floor in the Musical Chairs demo. **You never write coordinates.** Scripts find the lines and do the geometry. Your job is to say what each line is, how to read the scale, and to ask the user when the drawing doesn't tell you.
+
+Import **only walls, doors and windows.** No desks, seats, furniture or rooms.
+
+All scripts are in `spikes/plan-import/` and run from there with `uv run python <script>`. Give each import its own run folder, `out/runs/<short-name>/`, and keep a log there (below).
+
+## The log
+Write `out/runs/<name>/log.md` as you go, so the spike can count what happened:
+- the time you started and finished each step;
+- **every question you ask the user, word for word, and their answer**;
+- anything you got wrong and had to redo.
+
+## 0. The user prepares the image
+For an image (PNG, JPEG), **always start here**, before you run anything. Give the user the checklist in `skill/prepare.md` (link it, and sum up its seven steps in a few lines). Ask them to time themselves and tell you:
+- where they saved the prepared PNG;
+- how many minutes it took.
+
+Write both in the log. Wait for them; don't run anything on the unprepared image.
+
+For a PDF, skip this step: the script reads the walls stored in it, and text doesn't get in its way.
+
+## 1. Find the lines
+```bash
+uv run python findlines.py <prepared plan> --out out/runs/<name>
+```
+It writes, in the run folder:
+- `<plan>.lines.json`: the segments (numbered from 0) and the gaps between segments in line (`g0`, `g1`, ...), and which tile each is in;
+- `<plan>.overlay.png`: the whole plan, faded, with segments in red and gaps in green;
+- `<plan>.tiles/tile-<row>-<col>.png`: the same at twice the size, **with the numbers**, in overlapping tiles.
+
+Look at the overlay first, for the whole picture. If walls you can see on the plan aren't red, the walls may be thinner than the script expects: run it again with `--min-wall-px 2`, and tell the user which walls were missed.
+
+## 2. Read the scale
+Look at the **prepared plan itself** (not the overlay, where the text is faded) for a written dimension or a scale bar. Prefer, in this order:
+1. **The longest written dimension between two walls**, for example "32 000" across the whole floor. Find the two wall segments it runs between: `{"mm": 32000, "across": [21, 22]}`. Dimensions usually run between the walls' centre lines; if the plan shows they run to the outer faces, say so in the log.
+2. **A scale bar**, made of segments end to end: `{"mm": 5000, "along": [18, 19, 20]}`. A bar is less exact, since it's short: an error of a pixel is a bigger share of it.
+
+Units: "32 000" with no unit on an architect's plan is millimetres. Feet and inches: 1 ft = 304.8 mm, so 40'-6" = 12 344 mm. A scale written as "1/4 in = 1 ft" says nothing about pixels, so you can't use it on its own.
+
+**If you find both a dimension and a bar,** try each in step 4 and compare the floor's size. If they differ by more than 1%, ask the user which to trust. If you find neither, ask the user for one real length, such as "how long is the north wall?"
+
+## 3. Name the lines, tile by tile
+Go through the tiles one at a time. `lines.json` lists which segments and gaps each tile holds. For each:
+- **Segment:** a wall, or not. Not walls: the scale bar, dimension lines, the paper's edge, leftover marks the user missed.
+- **Gap**, if both its segments are walls:
+  - `door`: there's a door's swing (a thin quarter circle) at the gap, or the plan shows a door leaf;
+  - `window`: the gap is in an outer wall and shows thin parallel lines across it, or is drawn like the plan's other windows;
+  - `passage`: an opening with no door or window, such as an archway;
+  - `wall`: the wall runs on and the script just broke it, for example where another wall joins;
+  - leave it out if the two segments aren't the same wall.
+
+A wall cut by several doors is several segments joined by gaps; the script joins them. You don't need to.
+
+## 4. Ask what the drawing doesn't say
+Ask only when you can't tell, and **ask the user in one message, at most five questions at a time**, each with the segment or gap number and what you think, so they can answer in a word. For example: "g12, in the south wall: a door or a passage? I think a passage, since there's no swing." Write every question and answer in the log.
+
+Don't ask what the drawing shows. Don't ask about furniture or rooms.
+
+## 5. Build the changeset
+Write `out/runs/<name>/answers.json`:
+```json
+{
+  "lines": "<plan>.lines.json",
+  "scale": {"mm": 32000, "across": [21, 22]},
+  "walls": [0, 1, 2],
+  "gaps": {"g0": "window", "g6": "door", "g9": "passage", "g2": "wall"}
+}
+```
+Then:
+```bash
+uv run python build.py out/runs/<name>/answers.json
+```
+It prints the floor's size in metres and how many walls, doors, passages and windows it made. **Check the size against the plan's written dimensions.** If it's off by more than 1%, the scale is wrong: go back to step 2.
+
+## 6. Send it to the demo
+Tell the user what you're about to send (the size, and the counts), then:
+```bash
+uv run python send.py out/runs/<name>/answers.ops.json --name "<a short name for the floor>"
+```
+It makes a new floor in the demo's "Import spike" building, with your walls as an open **draft**, and prints a link to the floor in the editor. It never publishes.
+
+Give the user the link, and tell them to check the draft against the plan and fix what's wrong in the editor, **timing themselves**. Write the time they report in the log.

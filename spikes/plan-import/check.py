@@ -14,6 +14,7 @@ Run: uv run python check.py
 
 import json
 import math
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -92,7 +93,7 @@ def main() -> None:
     for folder in sorted(NORTHWIND.iterdir()):
         floor = json.loads((TRUTH / f"{folder.name}.json").read_text())
         meta = json.loads((folder / "meta.json").read_text())
-        for name in ("clean.png", "rough.jpg", "plan.pdf"):
+        for name in ("clean.png", "rough.jpg", "plan.pdf", "clean-prepared.png", "rough-prepared.jpg"):
             stem = name.rsplit(".", 1)[0]
             lines = json.loads((folder / f"{stem}.lines.json").read_text())
             r = check(floor, lines, meta[name])
@@ -101,5 +102,50 @@ def main() -> None:
     (HERE / "out" / "check.json").write_text(json.dumps(results, indent=1))
 
 
+
+
+def check_built(floor: dict[str, Any], ops: list[dict[str, Any]]) -> dict[str, Any]:
+    """A built changeset (build.py) against the true floor, in millimetres. The two share an
+    origin, the south-west corner of the outer walls, so no fitting is done: an error in the
+    scale shows up as offset growing across the floor."""
+    truth = [(np.array(w["a"], float), np.array(w["b"], float)) for w in floor["wall"]]
+    built = [(np.array(o["data"]["a"], float), np.array(o["data"]["b"], float)) for o in ops if o["kind"] == "wall"]
+    truth_points = [pt for p, q in truth for pt in samples(p, q)]
+    built_points = [pt for p, q in built for pt in samples(p, q)]
+    hit = [min(distance(pt, p, q) for p, q in built) for pt in truth_points]
+    near = [min(distance(pt, p, q) for p, q in truth) for pt in built_points]
+    walls = {o["id"]: o["data"] for o in ops if o["kind"] == "wall"}
+
+    def middle(wall: dict[str, Any], opening: dict[str, Any]) -> np.ndarray:
+        a, b = np.array(wall["a"], float), np.array(wall["b"], float)
+        return a + (b - a) / np.linalg.norm(b - a) * (opening["offset_mm"] + opening["width_mm"] / 2)
+
+    true_walls = {w["id"]: w for w in floor["wall"]}
+    built_openings = [(middle(walls[o["data"]["wall_id"]], o["data"]), o["data"]) for o in ops if o["kind"] == "opening"]
+    matched = 0
+    for o in floor["opening"]:
+        m = middle(true_walls[o["wall_id"]], o)
+        if any(np.linalg.norm(bm - m) < 200 and bo["type"] == o["type"] and abs(bo["width_mm"] - o["width_mm"]) < 200 for bm, bo in built_openings):
+            matched += 1
+    return {
+        "walls_within_10cm": sum(d <= 100 for d in hit) / len(hit),
+        "worst_mm": round(max(hit)),
+        "average_mm": round(float(np.mean(hit))),
+        "extra": sum(d > 100 for d in near) / len(near) if near else 0.0,
+        "openings": f"{matched}/{len(floor['opening'])}",
+        "extra_openings": len(built_openings) - matched,
+    }
+
+
+def built_main() -> None:
+    """uv run python check.py --built <floor name> <ops.json>"""
+    floor = json.loads((TRUTH / f"{sys.argv[2]}.json").read_text())
+    ops = json.loads(Path(sys.argv[3]).read_text())["ops"]
+    print(json.dumps(check_built(floor, ops)))
+
+
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:2] == ["--built"]:
+        built_main()
+    else:
+        main()

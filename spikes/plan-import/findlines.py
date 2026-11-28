@@ -4,9 +4,10 @@ For an image, walls are found as long, thick, dark strokes. Thin lines (furnitur
 door swings) and short marks (text) are dropped. The plan is straightened first, if it's tilted.
 For a PDF, walls are the thin, dark, filled shapes stored in it, read directly.
 
-Writes <name>.lines.json (segments in the file's own units: pixels, or PDF points) and
-<name>.overlay.png, which numbers each segment and each gap between two segments in line, for
-Claude to look at.
+Writes <name>.lines.json (segments in the file's own units: pixels, or PDF points),
+<name>.overlay.png, which shows each segment and each gap between two segments in line, and
+<name>.tiles/, the same at twice the size, numbered and cut into tiles small enough to read one
+at a time. lines.json lists which segments and gaps each tile holds.
 
 Only horizontal and vertical walls are found in images (after straightening). Most office plans
 are like that; diagonal and curved walls are left for later.
@@ -218,32 +219,79 @@ def gaps(segments: list[Segment], max_ratio: float = 15) -> list[dict[str, Any]]
     return sorted(kept, key=lambda g: g["between"])
 
 
-def overlay(path: Path, result: dict[str, Any], out: Path) -> None:
+def annotate(path: Path, result: dict[str, Any]) -> tuple[np.ndarray, float]:
+    """The plan, faded, at twice its size, with each segment in red and each gap in green,
+    numbered. Returns the image and its zoom from the file's units."""
     if result["units"] == "pt":
         page = pymupdf.open(path)[0]
-        zoom = 2.0
+        zoom = 4.0
         pix = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom))
         image = np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.width, pix.n)[:, :, :3].copy()
     else:
-        zoom = 1.0
-        image = cv2.imread(str(path))
+        zoom = 2.0
+        image = cv2.resize(cv2.imread(str(path)), None, fx=zoom, fy=zoom, interpolation=cv2.INTER_CUBIC)
     faded = cv2.addWeighted(image, 0.35, np.full_like(image, 255), 0.65, 0)
-    for n, s in enumerate(result["segments"]):
-        a = tuple(round(v * zoom) for v in s["a"])
-        b = tuple(round(v * zoom) for v in s["b"])
-        cv2.line(faded, a, b, (0, 0, 220), max(2, round(s["thickness"] * zoom * 0.6)))
-        mid = ((a[0] + b[0]) // 2, (a[1] + b[1]) // 2)
-        cv2.putText(faded, str(n), mid, cv2.FONT_HERSHEY_SIMPLEX, 0.45, (160, 0, 0), 1, cv2.LINE_AA)
-    for n, g in enumerate(result["gaps"]):
-        a = tuple(round(v * zoom) for v in g["a"])
-        b = tuple(round(v * zoom) for v in g["b"])
-        cv2.line(faded, a, b, (0, 170, 0), 3)
-        mid = ((a[0] + b[0]) // 2 + 3, (a[1] + b[1]) // 2 - 4)
-        cv2.putText(faded, f"g{n}", mid, cv2.FONT_HERSHEY_SIMPLEX, 0.4, (0, 120, 0), 1, cv2.LINE_AA)
+
+    def label(text: str, at: tuple[int, int], colour: tuple[int, int, int]) -> None:
+        cv2.putText(faded, text, at, cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 5, cv2.LINE_AA)
+        cv2.putText(faded, text, at, cv2.FONT_HERSHEY_SIMPLEX, 0.7, colour, 2, cv2.LINE_AA)
+
     for b in result["blocks"]:
         x0, y0, x1, y1 = (round(v * zoom) for v in b["box"])
-        cv2.rectangle(faded, (x0, y0), (x1, y1), (200, 120, 0), 1)
-    cv2.imwrite(str(out), faded)
+        cv2.rectangle(faded, (x0, y0), (x1, y1), (200, 120, 0), 2)
+    for g in result["gaps"]:
+        a = tuple(round(v * zoom) for v in g["a"])
+        b = tuple(round(v * zoom) for v in g["b"])
+        cv2.line(faded, a, b, (0, 170, 0), 5)
+    for s in result["segments"]:
+        a = tuple(round(v * zoom) for v in s["a"])
+        b = tuple(round(v * zoom) for v in s["b"])
+        cv2.line(faded, a, b, (0, 0, 220), max(3, round(min(s["thickness"], 12) * zoom * 0.5)))
+    for n, g in enumerate(result["gaps"]):
+        mid = (round((g["a"][0] + g["b"][0]) * zoom / 2) + 4, round((g["a"][1] + g["b"][1]) * zoom / 2) + 22)
+        label(f"g{n}", mid, (0, 110, 0))
+    for n, s in enumerate(result["segments"]):
+        mid = (round((s["a"][0] + s["b"][0]) * zoom / 2) + 4, round((s["a"][1] + s["b"][1]) * zoom / 2) - 8)
+        label(str(n), mid, (150, 0, 0))
+    return faded, zoom
+
+
+def tiles(image: np.ndarray, zoom: float, result: dict[str, Any], folder: Path, most: int = 25) -> list[dict[str, Any]]:
+    """Cut the annotated plan into a grid of overlapping tiles, fine enough that no tile holds
+    more than `most` segments and gaps, so each tile can be read on its own."""
+    h, w = image.shape[:2]
+    marks = [((s["a"][0] + s["b"][0]) / 2 * zoom, (s["a"][1] + s["b"][1]) / 2 * zoom) for s in result["segments"]]
+    marks += [((g["a"][0] + g["b"][0]) / 2 * zoom, (g["a"][1] + g["b"][1]) / 2 * zoom) for g in result["gaps"]]
+    for n in range(1, 9):
+        rows, cols = n, max(1, round(n * w / h))
+        if all(
+            sum(c * w / cols <= x < (c + 1) * w / cols and r * h / rows <= y < (r + 1) * h / rows for x, y in marks) <= most
+            for r in range(rows)
+            for c in range(cols)
+        ):
+            break
+    folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.glob("tile-*.png"):
+        old.unlink()
+    found = []
+    pad_x, pad_y = w / cols * 0.1, h / rows * 0.1
+    for r in range(rows):
+        for c in range(cols):
+            x0, x1 = max(0, round(c * w / cols - pad_x)), min(w, round((c + 1) * w / cols + pad_x))
+            y0, y1 = max(0, round(r * h / rows - pad_y)), min(h, round((r + 1) * h / rows + pad_y))
+            name = f"tile-{r}-{c}.png"
+            cv2.imwrite(str(folder / name), image[y0:y1, x0:x1])
+            box = [x0 / zoom, y0 / zoom, x1 / zoom, y1 / zoom]
+            inside = lambda p: box[0] <= p[0] <= box[2] and box[1] <= p[1] <= box[3]  # noqa: E731
+            found.append(
+                {
+                    "file": name,
+                    "box": box,
+                    "segments": [i for i, s in enumerate(result["segments"]) if inside(s["a"]) or inside(s["b"])],
+                    "gaps": [i for i, g in enumerate(result["gaps"]) if inside(g["a"]) or inside(g["b"])],
+                }
+            )
+    return found
 
 
 def main() -> None:
@@ -260,8 +308,11 @@ def main() -> None:
         result = from_image(args.plan, args.min_wall_px)
     result["gaps"] = gaps(result["segments"])
     stem = args.plan.stem
+    image, zoom = annotate(args.plan, result)
+    small = cv2.resize(image, None, fx=1 / zoom, fy=1 / zoom, interpolation=cv2.INTER_AREA)
+    cv2.imwrite(str(out / f"{stem}.overlay.png"), small)
+    result["tiles"] = tiles(image, zoom, result, out / f"{stem}.tiles")
     (out / f"{stem}.lines.json").write_text(json.dumps(result, indent=1))
-    overlay(args.plan, result, out / f"{stem}.overlay.png")
     print(f"{args.plan.name}: {len(result['segments'])} segments, {len(result['gaps'])} gaps, {len(result['blocks'])} blocks, tilt {result['tilt_deg']:.2f}°")
 
 
