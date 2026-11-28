@@ -35,16 +35,24 @@ It writes, in the run folder:
 - `<plan>.overlay.png`: the whole plan, faded, with segments in red and gaps in green;
 - `<plan>.tiles/tile-<row>-<col>.png`: the same at twice the size, **with the numbers**, in overlapping tiles.
 
+**The numbers:** segments are numbered from 0 in the order of `segments` in `lines.json`, and gap `gN` is entry N of `gaps` there; each gap's `between` says which two segments it joins. The tiles show the same numbers. A wall drawn hollow, the way windows are, is already cut into a gap by the script.
+
 Look at the overlay first, for the whole picture. If walls you can see on the plan aren't red, the walls may be thinner than the script expects: run it again with `--min-wall-px 2`, and tell the user which walls were missed.
 
 ## 2. Read the scale
-Look at the **prepared plan itself** (not the overlay, where the text is faded) for a written dimension or a scale bar. Prefer, in this order:
+Look at the **prepared plan itself** (not the overlay, where the text is faded) for a written dimension or a scale bar. Text on a plan is often too small to read at once: **cut it out and enlarge it** before you trust it:
+```bash
+uv run python crop.py <prepared plan> <x0> <y0> <x1> <y1> --zoom 4
+```
+Prefer, in this order:
 1. **The longest written dimension between two walls**, for example "32 000" across the whole floor. Find the two wall segments it runs between: `{"mm": 32000, "across": [21, 22]}`. Dimensions usually run between the walls' centre lines; if the plan shows they run to the outer faces, say so in the log.
 2. **A scale bar**, made of segments end to end: `{"mm": 5000, "along": [18, 19, 20]}`. A bar is less exact, since it's short: an error of a pixel is a bigger share of it.
 
 Units: "32 000" with no unit on an architect's plan is millimetres. Feet and inches: 1 ft = 304.8 mm, so 40'-6" = 12 344 mm. A scale written as "1/4 in = 1 ft" says nothing about pixels, so you can't use it on its own.
 
-**If you find both a dimension and a bar,** try each in step 4 and compare the floor's size. If they differ by more than 1%, ask the user which to trust. If you find neither, ask the user for one real length, such as "how long is the north wall?"
+**If you find both a dimension and a bar,** try each in step 5 and compare the floor's size. If they differ by more than 1%, ask the user which to trust. **If you find neither,** ask the user for one real length, naming segments you can point at: the length of a long wall (`{"mm": ..., "along": [n]}`), or the width of a room between two parallel walls (`"across"`). A longer length gives a better scale.
+
+The scale bar's own segments aren't walls, and the gaps between them aren't openings: leave them out.
 
 ## 3. Name the lines, tile by tile
 Go through the tiles one at a time. `lines.json` lists which segments and gaps each tile holds. For each:
@@ -61,7 +69,7 @@ A wall cut by several doors is several segments joined by gaps; the script joins
 ## 4. Ask what the drawing doesn't say
 Ask only when you can't tell, and **ask the user in one message, at most five questions at a time**, each with the segment or gap number and what you think, so they can answer in a word. For example: "g12, in the south wall: a door or a passage? I think a passage, since there's no swing." Write every question and answer in the log.
 
-Don't ask what the drawing shows. Don't ask about furniture or rooms.
+Don't ask what the drawing shows. Don't ask about furniture or rooms. If you have nothing to ask, write "no questions" in the log and go on.
 
 ## 5. Build the changeset
 Write `out/runs/<name>/answers.json`:
@@ -84,6 +92,6 @@ Tell the user what you're about to send (the size, and the counts), then:
 ```bash
 uv run python send.py out/runs/<name>/answers.ops.json --name "<a short name for the floor>"
 ```
-It makes a new floor in the demo's "Import spike" building, with your walls as an open **draft**, and prints a link to the floor in the editor. It never publishes.
+If it can't connect, the demo may still be starting: wait a minute and try again, up to three times, then tell the user. It makes a new floor in the demo's "Import spike" building, with your walls as an open **draft**, and prints a link to the floor in the editor. It never publishes.
 
 Give the user the link, and tell them to check the draft against the plan and fix what's wrong in the editor, **timing themselves**. Write the time they report in the log.

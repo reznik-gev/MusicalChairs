@@ -88,6 +88,40 @@ def blocks(mask: np.ndarray, min_size: float) -> list[dict[str, Any]]:
     ]
 
 
+def split_hollow(s: Segment, dark: np.ndarray, min_gap: float) -> list[Segment]:
+    """Cut a straightened wall segment where it's drawn hollow: two thin lines with paper
+    between them, the way plans draw windows (and some glass partitions). Users leave windows
+    like that after preparing a plan, and the line finder alone sees them as solid wall."""
+    horizontal = abs(s["b"][1] - s["a"][1]) < abs(s["b"][0] - s["a"][0])
+    grid = dark if horizontal else dark.T
+    (x0, m), (x1, _) = (s["a"], s["b"]) if horizontal else ((s["a"][1], s["a"][0]), (s["b"][1], s["b"][0]))
+    half = max(3, round(s["thickness"]))
+    top, bottom = max(0, round(m) - half), min(grid.shape[0], round(m) + half + 1)
+    start, end = round(min(x0, x1)), round(max(x0, x1))
+    hollow = []
+    for x in range(start, end):
+        column = grid[top:bottom, x] > 0
+        marked = np.flatnonzero(column)
+        hollow.append(len(marked) >= 2 and marked[-1] - marked[0] >= 2 and not column[marked[0] : marked[-1] + 1].all())
+    cuts, run_start = [], None
+    for i, h in enumerate([*hollow, False]):
+        if h and run_start is None:
+            run_start = i
+        elif not h and run_start is not None:
+            if i - run_start >= min_gap:
+                cuts.append((start + run_start, start + i))
+            run_start = None
+    if not cuts:
+        return [s]
+    pieces, pos = [], float(start)
+    for c0, c1 in [*cuts, (end, end)]:
+        if c0 - pos >= 2:
+            a, b = (pos, m), (float(c0), m)
+            pieces.append({"a": list(a if horizontal else a[::-1]), "b": list(b if horizontal else b[::-1]), "thickness": s["thickness"]})
+        pos = float(c1)
+    return pieces
+
+
 def from_image(path: Path, min_wall_px: float | None) -> dict[str, Any]:
     gray = cv2.imread(str(path), cv2.IMREAD_GRAYSCALE)
     blurred = cv2.GaussianBlur(gray, (3, 3), 0)
@@ -107,6 +141,8 @@ def from_image(path: Path, min_wall_px: float | None) -> dict[str, Any]:
     typical = float(np.median(dist[ridge])) * 2 if ridge.any() else split
     min_length = max(15, round(3 * typical))
     segments = runs(straight, True, min_length) + runs(straight, False, min_length)
+    dark_straight = cv2.warpAffine(dark, rotate, (w, h), flags=cv2.INTER_NEAREST)
+    segments = [piece for s in segments for piece in split_hollow(s, dark_straight, max(8, 2 * typical))]
     solid = blocks(straight, max(4, 2.5 * typical))
     back = cv2.invertAffineTransform(rotate)
 

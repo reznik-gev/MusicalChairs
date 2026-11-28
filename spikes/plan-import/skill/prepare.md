@@ -20,7 +20,7 @@ You need any image editor. The steps below use **Paint**, which comes with Windo
 5. **Thicken thin walls.** Every wall should be clearly thicker than the thinnest lines on the plan, at least about 3 pixels. Walls drawn as two thin parallel lines need filling in.
    *Paint: Line tool, black, size 3 px or more. Hold Shift to keep the line straight, and draw along the wall. To fill a two-line wall, use Fill (the bucket) inside it, or draw a thick line between the two.*
 6. **Leave doors and windows as gaps.** A door is a gap in a wall; its swing (the thin arc) can stay or go. A window can stay as drawn, or be a gap.
-7. **Save as PNG** (not JPEG), with a new name, so the original stays as it was.
+7. **Save with a new name**, so the original stays as it was. PNG keeps lines sharpest; JPEG works too.
 
 ## Check before you save
 - Zoom out: do you see only walls, the gaps in them, and the scale?

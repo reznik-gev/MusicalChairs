@@ -110,3 +110,32 @@ After day 1, the owner changed the skill: **the user always prepares the image f
 **Who prepares the images** (the owner chose this): the owner prepares and times the four real plans and the Northwind floor they watch, up to about 75 minutes on day 3. A script draws the prepared version of the other Northwind floors.
 
 **Who answers the skill's questions** (the owner chose this): the 9 Northwind runs go to a Sonnet 5.5 helper at medium effort, and Claude answers as a user would, from the plan image only, never from the true geometry. The 4 real plans run in a separate Sonnet 5.5 session that the owner talks to, so they see what a client would. The owner also watches at least one Northwind run, start to finish, to see how Claude's answers compare with a real user's.
+
+## Day 2 results (2026-11-29)
+Built, in `spikes/plan-import/`:
+- **`skill/prepare.md`:** the checklist the user follows before the import, with how to do each step in Paint.
+- **`skill/SKILL.md`:** the skill. Claude never writes coordinates: it names segments and gaps, says how to read the scale, and asks the user what the drawing doesn't say.
+- **`build.py`** turns those answers into a changeset. It joins each wall's pieces across its openings, closes corners and T-junctions, straightens a tilted scan and converts to millimetres. **`send.py`** makes a draft floor in the demo's "Import spike" building. **`crop.py`** enlarges small text.
+- **`findlines.py`** now cuts its overlay into numbered tiles, and cuts a gap wherever a wall is drawn hollow, the way plans draw windows.
+- **`render.py`** also draws the Northwind floors already prepared.
+
+### The first run: Harbor Tower 4, scan, on Sonnet 5.5 at medium effort
+Run by a Sonnet 5.5 helper following the skill, from the prepared scan only, with no access to the true geometry:
+
+| | Result | Bar |
+|---|---|---|
+| Walls within 10 cm | 100% (worst 2.7 cm, average 0.5 cm) | at least 90% |
+| Doors and windows | 15 of 15, none invented | |
+| Questions to the user | 0 | |
+| Time | about 4 minutes, including 2 waiting for the demo to start | |
+
+It read the scale from the written "32 000", and checked it against the scale bar, which came out 0.4% short. My own test of the builder showed why that matters: with the bar alone, the far walls were up to 15 cm off; with the dimension, 2 cm. The skill prefers the longest written dimension.
+
+It found these gaps in the skill, now fixed: small text needs enlarging before it can be read (`crop.py`); how the numbers on the tiles match `lines.json`; what to do with the scale bar's own gaps; and that the demo may still be starting.
+
+### The owner's preparation of Koppers
+The owner prepared Koppers in **7 min 17 s**, inside the 15-minute limit. The line finder found almost every wall (151 segments instead of 292 on the unprepared plan). The owner pointed out that windows were left as two thin lines, which is what a user following the checklist would leave. These merged into solid wall, so there was no gap to call a window. **`findlines.py` now cuts a gap wherever a wall is drawn hollow** (two lines with paper between them), and Koppers' windows come out as gaps. The checklist didn't change. Koppers has no scale at all, neither a dimension nor a bar, so the skill will have to ask the owner for one real length.
+
+### Left for day 3
+- The Koppers run, in a Sonnet 5.5 session the owner talks to, then the owner's timed cleanup in the editor.
+- The other real plans, the remaining Northwind runs, including one the owner watches, and the write-up.
