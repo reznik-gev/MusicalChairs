@@ -97,4 +97,4 @@ What this means for day 2:
 3. **Send it to the demo** as a draft on a new floor per plan, through the normal API. Never published.
 4. **A first run** on one Northwind floor and one real plan.
 
-**Who answers the skill's questions** (the owner chose this): the 9 Northwind runs go to a Sonnet 5.5 helper at medium effort, and Claude answers as a user would, from the plan image only, never from the true geometry. The 4 real plans run in a separate Sonnet 5.5 session that the owner talks to, so they see what a client would.
+**Who answers the skill's questions** (the owner chose this): the 9 Northwind runs go to a Sonnet 5.5 helper at medium effort, and Claude answers as a user would, from the plan image only, never from the true geometry. The 4 real plans run in a separate Sonnet 5.5 session that the owner talks to, so they see what a client would. The owner also watches at least one Northwind run, start to finish, to see how Claude's answers compare with a real user's.
