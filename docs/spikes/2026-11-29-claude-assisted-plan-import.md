@@ -90,3 +90,11 @@ What this means for day 2:
 - **On real plans, Claude would have to sort 200 to 460 segments,** and one overlay with every number on it is unreadable. Day 2 starts by cutting the overlay into zoomed tiles, and by dropping obvious noise first (text-sized marks, the paper's edges).
 - **Walls drawn as two thin lines aren't found at all.** Finding them is a different method. If day 2 shows Claude can sort the noise, this is the next gap; otherwise the civic plan is likely a fail.
 - The automatic choice of how thick a wall is picked the piers over the partitions on Koppers, so the script now assumes 3 pixels and Claude can change it with `--min-wall-px`.
+
+## Day 2 plan
+1. **Make real plans readable for Claude:** drop text-sized marks, the paper's edges and hatched areas, and cut the overlay into zoomed tiles of a dozen or two lines each.
+2. **The skill (`SKILL.md`):** run the line finder; find the scale from the written dimensions or the scale bar; name each line (wall or not) and each gap (door, window or open passage), tile by tile; ask the user only what the drawing doesn't say; hand the answers to a script that joins each wall's pieces across its openings, closes the corners and writes a changeset.
+3. **Send it to the demo** as a draft on a new floor per plan, through the normal API. Never published.
+4. **A first run** on one Northwind floor and one real plan.
+
+**Who answers the skill's questions** (the owner chose this): the 9 Northwind runs go to a Sonnet 5.5 helper at medium effort, and Claude answers as a user would, from the plan image only, never from the true geometry. The 4 real plans run in a separate Sonnet 5.5 session that the owner talks to, so they see what a client would.
