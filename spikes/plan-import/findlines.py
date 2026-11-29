@@ -330,6 +330,58 @@ def tiles(image: np.ndarray, zoom: float, result: dict[str, Any], folder: Path, 
     return found
 
 
+def grid(path: Path, result: dict[str, Any], out: Path) -> None:
+    """The plan as it is (not faded), with a labelled grid, like a map's: columns A, B, C...
+    and rows 1, 2, 3..., with each grid line's position in the file's units at the edges. Gives
+    each segment and gap the cell its middle is in ("C4"), so Claude and the user can point at
+    places, and crop.py can be given coordinates read off the grid."""
+    if result["units"] == "pt":
+        zoom = 2.0
+        pix = pymupdf.open(path)[0].get_pixmap(matrix=pymupdf.Matrix(zoom, zoom))
+        image = np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.width, pix.n)[:, :, :3].copy()
+    else:
+        zoom = 1.0
+        image = cv2.imread(str(path))
+    h, w = image.shape[:2]
+    # About 12 columns, with the step rounded to a round number of file units.
+    raw = w / zoom / 12
+    step = min((s for s in (10, 20, 25, 50, 75, 100, 150, 200, 250, 500) if s >= raw), default=1000)
+    margin = 60
+    canvas = np.full((h + 2 * margin, w + 2 * margin, 3), 255, np.uint8)
+    canvas[margin : margin + h, margin : margin + w] = image
+    colour = (200, 80, 0)
+
+    def label(text: str, at: tuple[int, int]) -> None:
+        cv2.putText(canvas, text, at, cv2.FONT_HERSHEY_SIMPLEX, 0.5, colour, 1, cv2.LINE_AA)
+
+    columns = range(0, int(w / zoom) + step, step)
+    rows = range(0, int(h / zoom) + step, step)
+    for n, x in enumerate(columns):
+        px = margin + round(x * zoom)
+        if px > margin + w:
+            break
+        cv2.line(canvas, (px, margin), (px, margin + h), colour, 1)
+        label(str(x), (px + 2, margin - 8))
+        if px + step * zoom / 2 < margin + w:
+            label(chr(ord("A") + n), (px + round(step * zoom / 2) - 5, margin - 28))
+    for n, y in enumerate(rows):
+        py = margin + round(y * zoom)
+        if py > margin + h:
+            break
+        cv2.line(canvas, (margin, py), (margin + w, py), colour, 1)
+        label(str(y), (2, py - 3))
+        if py + step * zoom / 2 < margin + h:
+            label(str(n + 1), (margin - 22, py + round(step * zoom / 2) + 5))
+    cv2.imwrite(str(out), canvas)
+
+    def cell(p: list[float]) -> str:
+        return f"{chr(ord('A') + int(p[0] // step))}{int(p[1] // step) + 1}"
+
+    for item in result["segments"] + result["gaps"]:
+        item["cell"] = cell([(item["a"][0] + item["b"][0]) / 2, (item["a"][1] + item["b"][1]) / 2])
+    result["grid"] = {"step": step, "columns": "A is from 0; each column and row is `step` file units"}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("plan", type=Path)
@@ -348,6 +400,7 @@ def main() -> None:
     small = cv2.resize(image, None, fx=1 / zoom, fy=1 / zoom, interpolation=cv2.INTER_AREA)
     cv2.imwrite(str(out / f"{stem}.overlay.png"), small)
     result["tiles"] = tiles(image, zoom, result, out / f"{stem}.tiles")
+    grid(args.plan, result, out / f"{stem}.grid.png")
     (out / f"{stem}.lines.json").write_text(json.dumps(result, indent=1))
     print(f"{args.plan.name}: {len(result['segments'])} segments, {len(result['gaps'])} gaps, {len(result['blocks'])} blocks, tilt {result['tilt_deg']:.2f}°")
 

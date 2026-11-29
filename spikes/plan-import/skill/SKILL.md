@@ -33,7 +33,10 @@ uv run python findlines.py <prepared plan> --out out/runs/<name>
 It writes, in the run folder:
 - `<plan>.lines.json`: the segments (numbered from 0) and the gaps between segments in line (`g0`, `g1`, ...), and which tile each is in;
 - `<plan>.overlay.png`: the whole plan, faded, with segments in red and gaps in green;
-- `<plan>.tiles/tile-<row>-<col>.png`: the same at twice the size, **with the numbers**, in overlapping tiles.
+- `<plan>.tiles/tile-<row>-<col>.png`: the same at twice the size, **with the numbers**, in overlapping tiles;
+- `<plan>.grid.png`: the plan as it is, not faded, with a labelled grid like a map's: columns A, B, C... and rows 1, 2, 3..., and each grid line's position in pixels at the edges. Each segment and gap in `lines.json` has its `cell`, such as `C4`.
+
+**Use the grid to point at places.** In every question, say which cell a segment or gap is in ("g12, in C4"), so the user can find it at once on the grid image; send them the grid image's path with your first questions. When the user answers with a place ("the wall in D2"), find it on the grid. Read `crop.py`'s coordinates off the grid's edges.
 
 **The numbers:** segments are numbered from 0 in the order of `segments` in `lines.json`, and gap `gN` is entry N of `gaps` there; each gap's `between` says which two segments it joins. The tiles show the same numbers. A wall drawn hollow, the way windows are, is already cut into a gap by the script.
 
@@ -69,7 +72,7 @@ Go through the tiles one at a time. `lines.json` lists which segments and gaps e
 A wall cut by several doors is several segments joined by gaps; the script joins them. You don't need to.
 
 ## 4. Ask what the drawing doesn't say
-Ask whenever you can't tell (step 3 says when). **Ask in rounds of at most five questions**, each with the segment or gap number, where it is, and what you think, so they can answer in a word. For example: "g12, in the south wall: a door or a passage? I think a passage, since there's no swing." Group gaps that look alike into one question ("g5 to g15, the dashed line along the north corridor: what are they?"). Ask as many rounds as you need; write every question and answer in the log.
+Ask whenever you can't tell (step 3 says when). **Ask in rounds of at most five questions**, each with the segment or gap number, where it is, and what you think, so they can answer in a word. For example: "g12, in C4, in the south wall: a door or a passage? I think a passage, since there's no swing." Group gaps that look alike into one question ("g5 to g15, the dashed line along the north corridor: what are they?"). Ask as many rounds as you need; write every question and answer in the log.
 
 Don't ask what the drawing shows. Don't ask about furniture or rooms. If you have nothing to ask, write "no questions" in the log and go on.
 

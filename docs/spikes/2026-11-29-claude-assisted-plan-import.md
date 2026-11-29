@@ -166,3 +166,4 @@ Two fixes to the skill, from the Koppers run. Day 3 moves to the next day, at th
 - **Ask about every gap the drawing doesn't explain.** Claude names a gap itself only when it shows a door's swing or leaf, or is drawn like the plan's other windows. Every other gap is a question, grouped when gaps look alike, in as many rounds of five as needed.
 
 Day 3 runs the fixed skill, so Koppers' results came from the skill before these fixes.
+- **A grid image, at the owner's request.** `findlines.py` also writes `<plan>.grid.png`: the plan, not faded, with a grid labelled like a map (columns A, B, C..., rows 1, 2, 3..., and pixel positions at the edges). Every segment and gap gets its cell, such as `C4`. Claude names the cell in each question and sends the user the grid image, so they can find each place at once and answer with a place of their own ("the wall in D2"). It also gives Claude coordinates for enlarging text.
