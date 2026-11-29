@@ -187,7 +187,28 @@ def build(answers: dict[str, Any], lines: dict[str, Any]) -> tuple[list[dict[str
         "windows": sum(op["kind"] == "opening" and op["data"]["type"] == "window" for op in ops),
         "size_m": [round(float((points[:, 0].max() - x0) * mm) / 1000, 2), round(float((y1 - points[:, 1].min()) * mm) / 1000, 2)],
     }
+    summary["scale_check"] = scale_check(ops)
     return ops, summary
+
+
+def scale_check(ops: list[dict[str, Any]]) -> dict[str, Any]:
+    """Sizes that real buildings keep within known ranges, to catch a wrong scale: a door with a
+    swing is 700 to 1200 mm wide, and an inner wall 70 to 300 mm thick. The middle value of
+    each is compared, so a few odd ones don't matter."""
+    doors = sorted(op["data"]["width_mm"] for op in ops if op["kind"] == "opening" and op["data"]["swing"] not in ("none",) and op["data"]["type"] == "door")
+    walls = sorted(op["data"]["thickness_mm"] for op in ops if op["kind"] == "wall")
+    check: dict[str, Any] = {"door_width_mm": None, "wall_thickness_mm": None, "looks_wrong": []}
+    if doors:
+        check["door_width_mm"] = {"middle": doors[len(doors) // 2], "smallest": doors[0], "largest": doors[-1]}
+        middle = doors[len(doors) // 2]
+        if not 700 <= middle <= 1200:
+            check["looks_wrong"].append(f"doors are mostly {middle} mm wide; real doors are 700 to 1200 mm")
+    if walls:
+        thinnest = walls[len(walls) // 4]  # inner walls are usually the thinner ones
+        check["wall_thickness_mm"] = {"thinner_quarter": thinnest, "middle": walls[len(walls) // 2]}
+        if not 70 <= thinnest <= 300:
+            check["looks_wrong"].append(f"inner walls are about {thinnest} mm thick; real ones are 70 to 300 mm")
+    return check
 
 
 def main() -> None:

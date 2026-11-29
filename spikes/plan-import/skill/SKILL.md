@@ -64,10 +64,12 @@ Go through the tiles one at a time. `lines.json` lists which segments and gaps e
   - `wall`: the wall runs on and the script just broke it, for example where another wall joins;
   - leave it out if the two segments aren't the same wall.
 
+**Name a gap yourself only when the drawing shows what it is:** a door's swing or leaf, or window lines like the plan's other windows. **Every other gap is a question for the user** (step 4), with your best guess. That includes a gap with nothing drawn in it, a gap you'd call `wall`, and lines that might be partitions or might be something else (lift doors, glass, a counter). On older or hand-drawn plans, most gaps have no swing; expect many questions, and that's fine. A wrong guess costs the user more time in the editor than a question does.
+
 A wall cut by several doors is several segments joined by gaps; the script joins them. You don't need to.
 
 ## 4. Ask what the drawing doesn't say
-Ask only when you can't tell, and **ask the user in one message, at most five questions at a time**, each with the segment or gap number and what you think, so they can answer in a word. For example: "g12, in the south wall: a door or a passage? I think a passage, since there's no swing." Write every question and answer in the log.
+Ask whenever you can't tell (step 3 says when). **Ask in rounds of at most five questions**, each with the segment or gap number, where it is, and what you think, so they can answer in a word. For example: "g12, in the south wall: a door or a passage? I think a passage, since there's no swing." Group gaps that look alike into one question ("g5 to g15, the dashed line along the north corridor: what are they?"). Ask as many rounds as you need; write every question and answer in the log.
 
 Don't ask what the drawing shows. Don't ask about furniture or rooms. If you have nothing to ask, write "no questions" in the log and go on.
 
@@ -86,6 +88,8 @@ Then:
 uv run python build.py out/runs/<name>/answers.json
 ```
 It prints the floor's size in metres and how many walls, doors, passages and windows it made. **Check the size against the plan's written dimensions.** If it's off by more than 1%, the scale is wrong: go back to step 2.
+
+It also prints `scale_check`: how wide the doors come out and how thick the inner walls, which real buildings keep within known ranges. **If `looks_wrong` lists anything, don't send the draft.** Tell the user what looks wrong, with the numbers ("at this scale, the doors are mostly 34 cm wide; real doors are 70 to 120 cm"), and ask them to check the length they gave you, or another one. A wrong figure from the user is likely when the plan has no written scale. If the scale is right, the gaps you called doors may not all be doors: look again at the narrow ones. Send only when the check is clear, or the user confirms the scale anyway.
 
 ## 6. Send it to the demo
 Tell the user what you're about to send (the size, and the counts), then:

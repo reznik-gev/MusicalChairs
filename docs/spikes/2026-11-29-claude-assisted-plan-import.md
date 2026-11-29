@@ -159,3 +159,10 @@ What went wrong:
 The owner suggested **splitting a wall in the editor**: it would have let them make a door they marked on a solid wall, which the import couldn't. That's a feature of the editor, separate from the import.
 
 **So far:** the geometry isn't the problem; the weak part is Claude's judgement on real, older plans, and the scale when the plan has none. Day 3's other real plans will show whether Koppers is typical.
+
+## Fixes before day 3 (2026-11-29)
+Two fixes to the skill, from the Koppers run. Day 3 moves to the next day, at the owner's word.
+- **A scale check.** `build.py` now reports how wide the doors come out and how thick the inner walls, and flags them when they're outside what real buildings have: doors 700 to 1200 mm, inner walls 70 to 300 mm. The skill doesn't send a draft while the check flags something: it shows the user the numbers and asks them to check the length they gave. On Koppers, the check flags both drafts: doors were mostly 344 mm at the first scale (18 m), and still 505 mm at the corrected one (31 m). So either many gaps called doors weren't doors, or the floor is wider than 31 m.
+- **Ask about every gap the drawing doesn't explain.** Claude names a gap itself only when it shows a door's swing or leaf, or is drawn like the plan's other windows. Every other gap is a question, grouped when gaps look alike, in as many rounds of five as needed.
+
+Day 3 runs the fixed skill, so Koppers' results came from the skill before these fixes.
