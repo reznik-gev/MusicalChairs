@@ -139,3 +139,23 @@ The owner prepared Koppers in **7 min 17 s**, inside the 15-minute limit. The li
 ### Left for day 3
 - The Koppers run, in a Sonnet 5.5 session the owner talks to, then the owner's timed cleanup in the editor.
 - The other real plans, the remaining Northwind runs, including one the owner watches, and the write-up.
+
+## The Koppers run, with the owner (2026-11-29)
+A Sonnet 5.5 session at medium effort followed the skill on the owner's prepared Koppers plan; the owner answered its questions. The log is in `out/runs/koppers/log.md` (not in the repository).
+
+| | Result | Bar |
+|---|---|---|
+| Preparation | 7 min 17 s | at most 15 min: passes |
+| Cleanup, measured | 8 min, on the first draft, which had the wrong scale | under 15 min |
+| Cleanup, final draft | 10 to 20 min, the owner's estimate, not measured | under 15 min: not shown |
+| Wall accuracy | can't be measured: Koppers has no true geometry | within 10 cm |
+| Questions | 5, then four rounds of corrections | |
+
+What went wrong:
+- **The scale.** Koppers has no dimension or scale bar, so Claude asked for one length. The first figure given (18 m) was later corrected to 31 m. Claude noticed the result looked too small (corridors about 0.5 m wide) but built the draft anyway. A real user may well give a rough figure, so the skill should check the scale against sizes it knows, such as doors of about 90 cm and corridors of at least 1.2 m, and push back before building.
+- **Naming the lines.** On the first draft, "most of them" weren't right: lift openings taken for dashed partitions, walls invented across corridors, doors put in open gaps, and some windows and walls missed. On Northwind the drawing answered every question; on a 1930 plan, Claude's guesses about gaps with no door swing were often wrong, and it asked about only 5 of them.
+- **Corrections were slow.** The owner marked up a photo of the draft in colours, and Claude matched the marks to its numbered gaps by eye. It took three more rounds to get to "better". The skill has no way to take such corrections, and no way to add a wall the line finder missed: Claude edited the lines file by hand.
+
+The owner suggested **splitting a wall in the editor**: it would have let them make a door they marked on a solid wall, which the import couldn't. That's a feature of the editor, separate from the import.
+
+**So far:** the geometry isn't the problem; the weak part is Claude's judgement on real, older plans, and the scale when the plan has none. Day 3's other real plans will show whether Koppers is typical.
