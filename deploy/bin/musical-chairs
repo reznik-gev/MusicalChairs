@@ -162,8 +162,8 @@ musical-chairs install [bundle] [options]: install Musical Chairs from a release
                          self-signed certificate, for trying it out); off: a proxy in front does
   --tls-cert FILE        the certificate, with its chain
   --tls-key FILE         its private key
-  --admin-email EMAIL    the first admin's email, which is also their username
-  --admin-name NAME      the first admin's name
+  --admin-email EMAIL    the first admin's email. Their username is the part before @, in lower
+                         case, and they can sign in with either
   --no-admin             don't create a first admin
   --set NAME=VALUE       any other .env setting (repeatable), e.g.
                          --set MUSICAL_CHAIRS_HTTPS_PORT=8443
@@ -174,7 +174,7 @@ EOF
 
 cmd_install() {
   local bundle="" dir="$DEFAULT_DIR" data_dir="$DEFAULT_DATA_DIR" public_url="" tls=""
-  local tls_cert="" tls_key="" admin_email="" admin_name="" admin=1 secrets_from=""
+  local tls_cert="" tls_key="" admin_email="" admin=1 secrets_from=""
   local -a settings=()
   while (($#)); do
     case "$1" in
@@ -185,7 +185,7 @@ cmd_install() {
       --tls-cert) tls_cert="$2"; shift 2 ;;
       --tls-key) tls_key="$2"; shift 2 ;;
       --admin-email) admin_email="$2"; shift 2 ;;
-      --admin-name) admin_name="$2"; shift 2 ;;
+      --admin-name) die "--admin-name is gone: the first admin's name comes from --admin-email (docs/0159)" ;;
       --no-admin) admin=""; shift ;;
       --set) settings+=("$2"); shift 2 ;;
       --secrets) secrets_from="$2"; shift 2 ;;
@@ -204,9 +204,8 @@ cmd_install() {
   tls="${tls:-$(ask "Does Musical Chairs serve HTTPS itself (on), or a proxy in front (off)?" on)}"
   [[ "$tls" == on || "$tls" == off ]] || die "--tls is on or off"
   if [[ -n "$admin" ]]; then
-    admin_email="${admin_email:-$(ask "The first admin's email" "")}"
-    [[ "$admin_email" == *@* ]] || die "the first admin needs an email (or use --no-admin)"
-    admin_name="${admin_name:-$(ask "The first admin's name" "${admin_email%%@*}")}"
+    admin_email="${admin_email:-$(ask "The first admin's email (they sign in with it, or with the part before @)" "")}"
+    [[ "$admin_email" == ?*@?* ]] || die "the first admin needs an email (or use --no-admin)"
   fi
 
   step "Check the bundle"
@@ -291,7 +290,7 @@ cmd_install() {
 
   if [[ -n "$admin" ]]; then
     step "The first admin"
-    create_admin "$admin_email" "$admin_name"
+    create_admin "$admin_email"
   fi
 
   step "Done"
@@ -300,25 +299,37 @@ cmd_install() {
   echo "with '$dir/bin/musical-chairs status'."
 }
 
-# create_admin <email> <name>: a Keycloak user with the musical-chairs-admin role and a one-time
-# password.
+# admin_username <email>: the part before @, in lower case, when it's a username Keycloak takes;
+# otherwise the whole email, in lower case (docs/0159).
+admin_username() {
+  local email="${1,,}" local_part
+  local_part="${email%%@*}"
+  if [[ "$local_part" =~ ^[a-z0-9._-]{3,}$ ]]; then echo "$local_part"; else echo "$email"; fi
+}
+
+# create_admin <email>: a Keycloak user with the musical-chairs-admin role and a one-time password.
+# Its first name is its username, or "admin" when that's the whole email; no last name (docs/0159).
 create_admin() {
-  local email="$1" name="$2" first last password
-  first="${name%% *}"
-  last="${name#"$first"}"
-  last="${last# }"
+  local email="$1" username first password
+  username="$(admin_username "$email")"
+  first="$username"
+  [[ "$username" != *@* ]] || first=admin
   password="$(random_secret | cut -c1-16)"
-  compose exec -T keycloak bash -s -- "$email" "$first" "$last" "$password" <<'EOF' >/dev/null
+  compose exec -T keycloak bash -s -- "$username" "$email" "$first" "$password" <<'EOF' >/dev/null
 set -euo pipefail
 k=/opt/keycloak/bin/kcadm.sh
 $k config credentials --server http://localhost:8080/auth --realm master --user admin \
   --password "$(cat /run/secrets/keycloak_admin_password)"
-$k create users -r musical-chairs -s "username=$1" -s "email=$1" -s "firstName=$2" -s "lastName=$3" \
+$k create users -r musical-chairs -s "username=$1" -s "email=$2" -s "firstName=$3" \
   -s enabled=true -s emailVerified=true
 $k set-password -r musical-chairs --username "$1" --new-password "$4" --temporary
 $k add-roles -r musical-chairs --uusername "$1" --rolename musical-chairs-admin
 EOF
-  ok "Sign in as $email with the one-time password $password"
+  if [[ "$username" == "${email,,}" ]]; then
+    ok "Sign in as $email with the one-time password $password"
+  else
+    ok "Sign in as $username or $email with the one-time password $password"
+  fi
   ok "Keycloak asks for a new password at the first sign-in."
 }
 
@@ -397,7 +408,8 @@ cmd_backup() {
   case "${1:-}" in
     now) backup_tool now ;; # prints the new backup's name
     list) backup_tool list ;;
-    *) die "musical-chairs backup now | musical-chairs backup list" ;;
+    restore) die "to restore a backup, use musical-chairs restore <backup> (musical-chairs restore --help)" ;;
+    *) die "musical-chairs backup now | musical-chairs backup list; to restore, musical-chairs restore <backup>" ;;
   esac
 }
 

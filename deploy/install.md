@@ -45,16 +45,16 @@ Beyond about 5,000 people, or for many people editing at once, sizes aren't meas
    It asks for:
    - **where users reach Musical Chairs**, e.g. `https://musical-chairs.example.com`
    - **whether Musical Chairs serves HTTPS itself** (`on`) or a proxy in front does (`off`)
-   - **the first admin's email and name**
+   - **the first admin's email.** Their username is the part before `@`, in lower case: `Dana.Levi@example.com` becomes `dana.levi`. They can sign in with either.
 
-   It then checks the bundle's checksums, loads the images, and writes the installation to `/opt/musical_chairs`. It generates the secrets, starts Musical Chairs and waits until every service is healthy, which takes one to three minutes. Finally it creates the first admin and prints their one-time password.
+   It then checks the bundle's checksums, loads the images, and writes the installation to `/opt/musical_chairs`. It generates the secrets, starts Musical Chairs and waits until every service is healthy, which takes one to three minutes. Finally it creates the first admin and prints their username and one-time password.
 4. **Use your certificate**, unless a proxy terminates TLS: copy the certificate (with its chain) to `/opt/musical_chairs/tls/tls.crt` and the key to `/opt/musical_chairs/tls/tls.key`, then run `sudo docker compose --project-directory /opt/musical_chairs restart web`. Or pass `--tls-cert` and `--tls-key` to `musical-chairs install`.
-5. **Sign in** at your URL as the first admin. Keycloak asks for a new password at the first sign-in.
+5. **Sign in** at your URL as the first admin, with their username or email. Keycloak asks for a new password at the first sign-in.
 
 To script it, every answer has a flag (`musical-chairs install --help`):
 ```bash
 sudo ./musical-chairs-<version>/bin/musical-chairs install --public-url https://musical-chairs.example.com --tls on \
-  --tls-cert musical_chairs.crt --tls-key musical_chairs.key --admin-email dana@example.com --admin-name "Dana Levi" \
+  --tls-cert musical_chairs.crt --tls-key musical_chairs.key --admin-email dana.levi@example.com \
   --set MUSICAL_CHAIRS_KEYCLOAK_ADMIN_FROM=10.0.0.0/8
 ```
 

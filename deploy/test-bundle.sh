@@ -64,11 +64,15 @@ done
 echo "== Install $version with musical-chairs install (docs/0107)"
 openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=localhost \
   -addext subjectAltName=DNS:localhost -keyout "$tmp/tls.key" -out "$tmp/tls.crt" 2>/dev/null
-# The test users come below, so no first admin.
-as_root "$dir/bin/musical-chairs" install "$dir" --dir "$install" --data-dir "$tmp/data" \
-  --public-url "$url" --tls on --tls-cert "$tmp/tls.crt" --tls-key "$tmp/tls.key" --no-admin \
+# A first admin from an email alone (docs/0159); the browser tests' users come below.
+installed="$(as_root "$dir/bin/musical-chairs" install "$dir" --dir "$install" --data-dir "$tmp/data" \
+  --public-url "$url" --tls on --tls-cert "$tmp/tls.crt" --tls-key "$tmp/tls.key" \
+  --admin-email First.Admin@musical-chairs.test \
   --set MUSICAL_CHAIRS_BIND_ADDRESS=127.0.0.1 --set MUSICAL_CHAIRS_HTTP_PORT=8088 --set MUSICAL_CHAIRS_HTTPS_PORT=8443 \
-  --set MUSICAL_CHAIRS_API_WORKERS=2
+  --set MUSICAL_CHAIRS_API_WORKERS=2)"
+echo "$installed"
+expect "the installer names the first admin's username and email" "$installed" \
+  "Sign in as first.admin or First.Admin@musical-chairs.test"
 expect "musical-chairs install copies itself into the installation" "$(ls "$install/bin")" "musical-chairs"
 expect "musical-chairs status names the release" "$(as_root "$install/bin/musical-chairs" status)" "Musical Chairs $version at $url"
 
@@ -96,17 +100,24 @@ expect "a backup is written to MUSICAL_CHAIRS_DATA_DIR/backups" "$(as_root ls "$
 expect "the backup holds both databases" "$(as_root tar -tf "$tmp/data/backups/$backup")" "keycloak.dump"
 
 echo "== Test users for the browser tests"
-compose exec -T keycloak bash -s <<EOF
+first_admin="$(compose exec -T keycloak bash -s <<EOF
 set -e
 k=/opt/keycloak/bin/kcadm.sh
 \$k config credentials --server http://localhost:8080/auth --realm master --user admin \
   --password "\$(cat /run/secrets/keycloak_admin_password)" >/dev/null
+# No last name: the realm doesn't require one, so the browser tests' sign-in asks for nothing more
+# than the password (docs/0159).
 for u in admin viewer; do
   \$k create users -r musical-chairs -s username=\$u -s email=\$u@musical-chairs.test -s firstName=Test \
-    -s lastName=\$u -s enabled=true -s emailVerified=true >/dev/null
+    -s enabled=true -s emailVerified=true >/dev/null
   \$k set-password -r musical-chairs --username \$u --new-password \$u
 done
 \$k add-roles -r musical-chairs --uusername admin --rolename musical-chairs-admin
+\$k get users -r musical-chairs -q username=first.admin -q exact=true --fields username,firstName,lastName
 EOF
+)"
+expect "the first admin's username and first name come from their email" "$first_admin" \
+  '"firstName" : "first.admin"'
+[[ "$first_admin" != *lastName* ]] || { echo "FAIL: the first admin has a last name: $first_admin" >&2; exit 1; }
 echo "ok: admin/admin and viewer/viewer can sign in"
 echo "Bundle $version passed."
