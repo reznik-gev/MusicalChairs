@@ -49,7 +49,7 @@ For item 1's scope within that:
 8. **Items 5 and 6 change nothing.** *(The owner's choice for item 5)*
 
 ## Consequences
-- `deploy/bin/musical-chairs`, its `--help` and install.md change for the first admin; the bundle test and the restore drill, which create users of their own, don't.
+- `deploy/bin/musical-chairs`, its `--help` and install.md change for the first admin. The bundle test installs a first admin from an email and checks their username, first name and missing last name. The restore drill, which creates users of its own, doesn't change.
 - `deploy/keycloak/musical-chairs-realm.json` gets the user profile. The bundle test checks that a user without a last name signs in with no extra step.
 - `frontend/src/editor/useEditorKeys.ts` maps a non-Latin letter to its key. Tests cover a Hebrew keyboard.
 - The releasing guide's release candidate section says what to do with a dropped candidate.
