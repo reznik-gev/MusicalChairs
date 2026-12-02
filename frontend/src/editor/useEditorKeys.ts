@@ -7,7 +7,8 @@
  *   selection, …), and the arrow keys nudge the selection 1 cm, 10 cm with Shift (docs/0108);
  * - a digit while drawing a wall or dragging opens the typed-measurement box (docs/0045);
  * - ? opens Keyboard and mouse, the list of every key (docs/0130).
- * None of them work while a dialog or side sheet is open over the editor.
+ * None of them work while a dialog or side sheet is open over the editor. Letters work with a
+ * Hebrew keyboard too (docs/0159): see shortcutKey.
  */
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -17,6 +18,17 @@ import type { EditorStore } from "@/editor/core/store";
 
 import { copySelection, pasteCopied } from "./clipboardActions";
 import { TOOLS } from "./ToolStrip";
+
+/**
+ * The key as the shortcuts know it (docs/0159): the Latin letter it types, or, when it types
+ * another script's letter (ר on a Hebrew keyboard), the Latin letter of its key (R). Anything
+ * else, such as `?`, a digit or Escape, stays the character or name the browser gives.
+ */
+export function shortcutKey(e: Pick<KeyboardEvent, "key" | "code">): string {
+  if (/^[a-z]$/i.test(e.key)) return e.key;
+  const letter = /^Key([A-Z])$/.exec(e.code);
+  return letter && e.key.length === 1 ? letter[1]!.toLowerCase() : e.key;
+}
 
 export function useEditorKeys(
   store: EditorStore,
@@ -35,7 +47,8 @@ export function useEditorKeys(
         )
       )
         return;
-      const key = e.key.toLowerCase();
+      const typed = shortcutKey(e);
+      const key = typed.toLowerCase();
       if (e.ctrlKey || e.metaKey) {
         if (key === "z" && !e.shiftKey) store.getState().undo();
         else if ((key === "z" && e.shiftKey) || key === "y") store.getState().redo();
@@ -52,7 +65,7 @@ export function useEditorKeys(
       } else {
         const tool = TOOLS.find((x) => x.key.toLowerCase() === key);
         if (tool) store.getState().setTool(tool.tool);
-        else if (!interaction.key(e.key, e.shiftKey)) return;
+        else if (!interaction.key(typed, e.shiftKey)) return;
       }
       e.preventDefault();
     };
