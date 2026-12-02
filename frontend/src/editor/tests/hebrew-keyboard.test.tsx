@@ -17,9 +17,17 @@ afterEach(async () => {
   await act(() => i18n.changeLanguage("en"));
 });
 
-/** A key pressed with a Hebrew keyboard: `key` is what it types, `code` is the key. */
-function pressHebrew(key: string, code: string, init: KeyboardEventInit = {}) {
-  fireEvent.keyDown(document.body, { key, code, ...init });
+// Floor 3's draft: wall w1 from (0, 0) to (8000, 0), and desk d1 (160 × 80 cm) at (2000, 1000).
+const DESK_D1: [number, number] = [2000, 1000];
+
+/** Keys of a Hebrew keyboard: `key` is what it types, `code` is the key. */
+const HEBREW_R = { key: "ר", code: "KeyR" };
+const HEBREW_W = { key: "'", code: "KeyW" };
+const HEBREW_Z = { key: "ז", code: "KeyZ" };
+
+/** Press a key of a Hebrew keyboard. */
+function pressHebrew(hebrewKey: { key: string; code: string }, init: KeyboardEventInit = {}) {
+  fireEvent.keyDown(document.body, { ...hebrewKey, ...init });
 }
 
 describe("shortcutKey (docs/0159)", () => {
@@ -31,9 +39,9 @@ describe("shortcutKey (docs/0159)", () => {
   });
 
   it("turns another script's letter into its key's Latin letter", () => {
-    expect(shortcutKey({ key: "ר", code: "KeyR" })).toBe("r");
-    expect(shortcutKey({ key: "'", code: "KeyW" })).toBe("w");
-    expect(shortcutKey({ key: "ז", code: "KeyZ" })).toBe("z");
+    expect(shortcutKey(HEBREW_R)).toBe("r");
+    expect(shortcutKey(HEBREW_W)).toBe("w");
+    expect(shortcutKey(HEBREW_Z)).toBe("z");
   });
 
   it("leaves other keys alone", () => {
@@ -48,7 +56,7 @@ describe("the editor with a Hebrew keyboard (docs/0159)", () => {
     const { routes } = spyChangesets();
     await renderApp("/floors/f3/edit", routes);
     await screen.findByText("Draft 3 · Saved");
-    pressHebrew("'", "KeyW");
+    pressHebrew(HEBREW_W);
     expect(screen.getByRole("button", { name: "Wall" })).toHaveAttribute("aria-pressed", "true");
   });
 
@@ -56,8 +64,8 @@ describe("the editor with a Hebrew keyboard (docs/0159)", () => {
     const { routes, changesets } = spyChangesets();
     await renderApp("/floors/f3/edit", routes);
     await screen.findByText("Draft 3 · Saved");
-    clickOnPlan([2000, 1000]);
-    pressHebrew("ר", "KeyR");
+    clickOnPlan(DESK_D1);
+    pressHebrew(HEBREW_R);
     await waitFor(() => expect(changesets).toHaveLength(1), { timeout: 3000 });
     expect(changesets[0]!.ops[0]).toMatchObject({
       kind: "object",
@@ -66,7 +74,7 @@ describe("the editor with a Hebrew keyboard (docs/0159)", () => {
     });
     expect(await screen.findByText("Draft 3 · Saved")).toBeVisible();
 
-    pressHebrew("ז", "KeyZ", { ctrlKey: true });
+    pressHebrew(HEBREW_Z, { ctrlKey: true });
     await waitFor(() => expect(changesets).toHaveLength(2), { timeout: 3000 });
     expect(changesets[1]!.ops[0]).toMatchObject({ id: "d1", data: { rotation_ddeg: 0 } });
   });
