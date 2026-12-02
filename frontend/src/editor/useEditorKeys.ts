@@ -20,9 +20,9 @@ import { copySelection, pasteCopied } from "./clipboardActions";
 import { TOOLS } from "./ToolStrip";
 
 /**
- * The key as the shortcuts know it (docs/0159): the Latin letter it types, or, when it types
- * another script's letter (ר on a Hebrew keyboard), the Latin letter of its key (R). Anything
- * else, such as `?`, a digit or Escape, stays the character or name the browser gives.
+ * The key as the shortcuts know it (docs/0159): the Latin letter it types, or, when a letter key
+ * types anything else (ר or ' on a Hebrew keyboard), the Latin letter of its key (R, W). Other
+ * keys, such as `?`, a digit or Escape, keep the character or name the browser gives.
  */
 export function shortcutKey(e: Pick<KeyboardEvent, "key" | "code">): string {
   if (/^[a-z]$/i.test(e.key)) return e.key;
