@@ -313,7 +313,7 @@ create_admin() {
   local email="$1" username first password
   username="$(admin_username "$email")"
   first="$username"
-  [[ "$username" != *@* ]] || first=admin
+  [[ "$username" != *@* ]] || first="admin"
   password="$(random_secret | cut -c1-16)"
   compose exec -T keycloak bash -s -- "$username" "$email" "$first" "$password" <<'EOF' >/dev/null
 set -euo pipefail
