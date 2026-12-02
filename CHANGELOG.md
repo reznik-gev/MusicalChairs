@@ -32,11 +32,12 @@ The first release.
 - Undo brings back a deleted wall, door or anything else that was already published, instead of failing with "Something with this ID is already on the plan".
 - Copy with Ctrl+C, on this floor or another. Ctrl+V pastes at the pointer. Ctrl+Shift+V pastes 50 cm down and to the right of the original, further each time, or in the same place on another floor.
 - Pressing R while dragging furniture turns it where it has been dragged to, and the drag carries on. It used to jump back to where it started.
+- The editor's keys work with a Hebrew keyboard too: R, the tool letters and Ctrl+Z, C and V go by the key pressed.
 - Shift+drag in the editor draws a rectangle and adds everything fully inside it to the selection. With the height filter on Floor or Raised, the faded items aren't caught. Dragging any element of the selection then moves it all, walls and zones included, as the arrow keys do.
 - Assign seats to people and teams. Archiving a person or deleting a floor frees their seats on its own.
 
 ### For operators
-- Install from one offline bundle: the images, the Compose stack and its documentation, with a `README.md` at the top that says where to start. No registry is contacted. `sudo bin/musical-chairs install` checks it, sets it up and starts it, and `musical-chairs status` shows how it's doing.
+- Install from one offline bundle: the images, the Compose stack and its documentation, with a `README.md` at the top that says where to start. No registry is contacted. `sudo bin/musical-chairs install` checks it, sets it up and starts it, and `musical-chairs status` shows how it's doing. It asks only for the first admin's email: they sign in with it or with the part before `@`, and Keycloak doesn't ask them for a last name.
 - `musical-chairs backup now` takes a backup, `musical-chairs backup list` lists them, and `musical-chairs restore` brings one back. On a new host, `musical-chairs install --secrets` installs with the old host's saved secrets, so its backups can be restored.
 - `musical-chairs upgrade` moves to a new release with a backup first, and `musical-chairs rollback` undoes it.
 - An installation guide, `docs/install.md` in the bundle: what the host needs (with hardware sizes measured for up to 5,000 people), installing, Active Directory sign-in, monitoring, backups, upgrades, every setting, and which versions get fixes.
