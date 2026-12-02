@@ -118,7 +118,7 @@ Musical Chairs design decisions, one document per decision. Part of the [Musical
 | 0104 | 2026-10-21 | [What 1.0.0 includes, which versions get fixes, and what comes right after](0104-2026-10-21-v1-release-scope-and-support.md) | Accepted (AD sync in 1.1 and Kubernetes in 1.2 by 0108; the move planner in 1.3 by 0145) |
 | 0105 | 2026-10-21 | [Request logs, readiness, metrics and tracing](0105-2026-10-21-metrics-and-tracing.md) | Accepted (the schema check at startup refined by 0109, CPU and memory by 0111, Keycloak's readiness by 0116) |
 | 0106 | 2026-10-21 | [Backups: our own image, with schedules in `backups.yml`](0106-2026-10-21-backups.md) | Accepted (refined by 0115, 0138) |
-| 0107 | 2026-10-21 | [`bin/musical-chairs`: a thin bash script on the Docker host](0107-2026-10-21-operator-cli.md) | Accepted (a failed restore refined by 0118, recovering on a new host by 0119, disk per release by 0120, restoring one database by 0138) |
+| 0107 | 2026-10-21 | [`bin/musical-chairs`: a thin bash script on the Docker host](0107-2026-10-21-operator-cli.md) | Accepted (a failed restore refined by 0118, recovering on a new host by 0119, disk per release by 0120, restoring one database by 0138, the first admin by 0159) |
 | 0108 | 2026-10-21 | [What we do with the first client demo's feedback](0108-2026-10-21-first-client-demo-feedback.md) | Accepted ("Show free seats" details in 0122, the free seats list in 0123, `Alt` mid-drag in 0130, office moves in 0145) |
 | 0109 | 2026-10-23 | [The schema check at startup runs everywhere; unit tests opt out](0109-2026-10-23-schema-check-everywhere.md) | Accepted |
 | 0110 | 2026-10-22 | [Database queries move into repositories, after 1.2](0110-2026-10-22-repositories-after-1-2.md) | Accepted (with faster dev cycle and CI, 0112) |
@@ -168,5 +168,6 @@ Musical Chairs design decisions, one document per decision. Part of the [Musical
 | 0154 | 2026-11-22 | [Stacked PRs stay as they are until after 1.3, and then the workflow is simplified](0154-2026-11-22-stacks-stay-until-after-1-3.md) | Accepted |
 | 0155 | 2026-11-22 | [Comments in scripts and config files wrap at 100 characters, written down but not checked](0155-2026-11-22-line-widths.md) | Accepted |
 | 0156 | 2026-11-27 | [The guide's GIFs show the version being released](0156-2026-11-27-the-guides-gifs-show-the-version-being-released.md) | Accepted |
-| 0157 | 2026-11-27 | [What to do about 1.0.0's scan findings](0157-2026-11-27-what-to-do-about-1-0-0s-scan-findings.md) | Accepted (also who checks a release before and after it's published) |
+| 0157 | 2026-11-27 | [What to do about 1.0.0's scan findings](0157-2026-11-27-what-to-do-about-1-0-0s-scan-findings.md) | Accepted (also who checks a release before and after it's published; a dropped candidate by 0159) |
 | 0158 | 2026-11-27 | [A README at the top of the release bundle](0158-2026-11-27-a-readme-at-the-top-of-the-release-bundle.md) | Accepted |
+| 0159 | 2026-12-02 | [What the 1.0.0-rc.2 hand test changes](0159-2026-12-02-what-the-1-0-0-rc-2-hand-test-changes.md) | Accepted |
