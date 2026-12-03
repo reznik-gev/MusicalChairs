@@ -185,7 +185,7 @@ cmd_install() {
       --tls-cert) tls_cert="$2"; shift 2 ;;
       --tls-key) tls_key="$2"; shift 2 ;;
       --admin-email) admin_email="$2"; shift 2 ;;
-      --admin-name) die "--admin-name is gone: the first admin's name comes from --admin-email (docs/0159)" ;;
+      --admin-name) die "--admin-name is gone: pass only --admin-email; the first admin's username and first name come from it (docs/install.md)" ;;
       --no-admin) admin=""; shift ;;
       --set) settings+=("$2"); shift 2 ;;
       --secrets) secrets_from="$2"; shift 2 ;;
