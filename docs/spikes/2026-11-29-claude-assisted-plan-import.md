@@ -190,3 +190,23 @@ The helpers' notes on the skill, for if it's built for real:
 - "Check the size against the written dimensions" is circular when the same dimension set the scale; only the scale bar or a second dimension is an independent check.
 - The skill doesn't say whether the tiles may be skipped when the overlay is clear (most helpers skipped them on these plans), or what to do when step 0 was done before the session started.
 - One helper's first send failed with a server error, probably because several helpers created the "Import spike" building at once; its retry worked. This comes from running the tests side by side, not from the skill.
+
+## Day 3: Society for Savings, with the owner (2026-12-04)
+A Sonnet 5.5 session at medium effort ran the fixed skill on the owner's prepared plan; the owner answered its questions. Log: `out/runs/society/log.md` (not in the repository).
+
+| | Result | Bar |
+|---|---|---|
+| Preparation | 8 min 15 s | at most 15 min: passes |
+| Questions and build | about 25 min: 11 questions in 3 rounds | |
+| Cleanup in the editor | about 18 min, estimated: 8 min measured (4 to 5 of them on feedback), plus 10 more the owner expects; not finished | under 15 min: fails, narrowly |
+| Draft | 69 walls, 25 doors, 3 passages, 39 windows; scale check clear (doors about 0.99 m, inner walls 0.2 m) | |
+
+The scale came from the owner's overall size, 132 by 110 ft. The fixed skill did its job here: Claude asked about every unexplained gap instead of guessing, and its own guesses for wide gaps with nothing drawn (passages) were wrong in most cases, so asking was right. What still went wrong:
+- **Windows lost to preparation.** Filling in a wall drawn as two lines, as the checklist says, also filled the east wall's windows, so they were no longer gaps and couldn't be named. The checklist should say to leave windows open.
+- **One label per gap, but this plan has doors beside windows** in the same opening. Claude labelled each gap by its larger part; the rest is left for the editor.
+- **No way to say a gap is in the wrong place or the wrong length.** Those were left out, to be redrawn in the editor.
+- **Tiny breaks** (1 to 5 pixels) should simply take the label of the gap next to them, which is what the owner asked for; the skill doesn't say so.
+- **The size check** can't work against an overall size given by the user without knowing if it's to outer faces or centre lines: the floor came out 3% larger than 132 by 110 ft for that reason.
+- **Rounding:** imported coordinates come from pixels (339.83 mm). The owner wants them rounded when they come in through the API.
+
+The owner's feedback on the editor itself, separate from the import: windows should be resizable by dragging, like walls; measurements should be round; dragging a wall's end should leave its windows in place and add wall from the dragged end; and the owner wonders whether windows are worth mapping at all.
