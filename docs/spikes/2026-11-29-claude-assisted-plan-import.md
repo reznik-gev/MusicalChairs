@@ -167,3 +167,26 @@ Two fixes to the skill, from the Koppers run. Day 3 moves to the next day, at th
 
 Day 3 runs the fixed skill, so Koppers' results came from the skill before these fixes.
 - **A grid image, at the owner's request.** `findlines.py` also writes `<plan>.grid.png`: the plan, not faded, with a grid labelled like a map (columns A, B, C..., rows 1, 2, 3..., and pixel positions at the edges). Every segment and gap gets its cell, such as `C4`. Claude names the cell in each question and sends the user the grid image, so they can find each place at once and answer with a place of their own ("the wall in D2"). It also gives Claude coordinates for enlarging text.
+
+## Day 3: the Northwind runs (2026-12-04)
+Eight Sonnet 5.5 helpers at medium effort ran the fixed skill (with the scale check, the gap rule and the grid) on every Northwind file except the Harbor Tower 3 scan, which the owner watches. Each worked from the prepared image or the PDF only, and was checked afterwards against the true floor with `check.py --built`.
+
+| Floor | File | Walls within 10 cm | Worst | Doors and windows | Questions |
+|---|---|---|---|---|---|
+| Haifa lab | clean | 100% | 0 mm | 10 of 10 | 0 |
+| Haifa lab | scan | 100% | 1 mm | 10 of 10 | 0 |
+| Haifa lab | PDF | 100% | 0 mm | 10 of 10 | 0 |
+| Harbor Tower 3 | clean | 100% | 0 mm | 14 of 14 | 0 |
+| Harbor Tower 3 | PDF | 100% | 0 mm | 14 of 14 | 0 |
+| Harbor Tower 4 | clean | 100% | 0 mm | 15 of 15 | 0 |
+| Harbor Tower 4 | scan | 100% | 27 mm | 15 of 15 | 0 |
+| Harbor Tower 4 | PDF | 100% | 0 mm | 15 of 15 | 0 |
+
+None invented a door or window, and each took 1 to 2 minutes. Every one read the scale from a written dimension, and those that also measured the scale bar found it within 0.4%. On the scans, the small text had to be enlarged to read. Every gap on these plans shows a door swing or window lines, so the gap rule never needed a question. These drawings are far cleaner than real plans, so they show what the method can do at best, not what a client will get.
+
+The helpers' notes on the skill, for if it's built for real:
+- `crop.py` saves next to the plan, not in the run folder.
+- Comparing two scales leaves two answer files side by side, which are easy to mix up when sending.
+- "Check the size against the written dimensions" is circular when the same dimension set the scale; only the scale bar or a second dimension is an independent check.
+- The skill doesn't say whether the tiles may be skipped when the overlay is clear (most helpers skipped them on these plans), or what to do when step 0 was done before the session started.
+- One helper's first send failed with a server error, probably because several helpers created the "Import spike" building at once; its retry worked. This comes from running the tests side by side, not from the skill.
