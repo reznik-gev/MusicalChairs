@@ -38,7 +38,7 @@ describe("shortcutKey (docs/0159)", () => {
     expect(shortcutKey({ key: "z", code: "KeyW" })).toBe("z");
   });
 
-  it("turns another script's letter into its key's Latin letter", () => {
+  it("turns anything else typed on a letter key into that key's Latin letter", () => {
     expect(shortcutKey(HEBREW_R)).toBe("r");
     expect(shortcutKey(HEBREW_W)).toBe("w");
     expect(shortcutKey(HEBREW_Z)).toBe("z");
