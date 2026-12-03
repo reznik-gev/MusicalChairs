@@ -4,7 +4,7 @@
 - **Status:** Accepted
 - **Refines:** [0129](0129-2026-11-08-first-scan-findings.md) (the first scan's findings), [0102](0102-2026-10-19-release-workflow.md) (who checks a release before it's published)
 - **Relates to:** [0097](0097-2026-10-18-production-images.md) (PostGIS stays as published), [0128](0128-2026-11-08-vulnerability-scanning.md) (the scan)
-- **Refined by:** [0159](0159-2026-12-02-what-the-1-0-0-rc-2-hand-test-changes.md) (a dropped candidate's run is rejected; candidates get fixes only)
+- **Refined by:** [0159](0159-2026-12-02-what-the-1-0-0-rc-2-hand-test-changes.md) (a dropped candidate's run is rejected; candidates get fixes only), [0160](0160-2026-12-04-what-to-do-about-1-0-0-rc-3s-scan-findings.md) (rc.3's findings: Keycloak's `sqlite-libs` accepted)
 
 ## Context
 The first release candidate, `v1.0.0-rc.1`, passed every check of the release workflow. Its scans warned about more than [0129](0129-2026-11-08-first-scan-findings.md) covered:
