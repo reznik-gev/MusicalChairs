@@ -29,7 +29,7 @@ For the `sqlite-libs` findings:
 
 ## Decision
 1. **The three `sqlite-libs` findings in `musical-chairs-keycloak` are accepted** until Keycloak's image has the fix. rc.3 goes on to its hand test as it is. *(The owner's choice)*
-2. **The new Debian findings with no fix**, `libexpat1` and `libmariadb3` with `mariadb-common`, fall under [0129](0129-2026-11-08-first-scan-findings.md)'s acceptance, and weren't brought to the owner as choices. *(Claude's choice, as 0157 point 3 says: only what's new or newly fixable is brought)*
+2. **The new Debian findings with no fix**, `libexpat1` and `libmariadb3` with `mariadb-common`, fall under [0129](0129-2026-11-08-first-scan-findings.md)'s acceptance, and weren't brought to the owner as choices. *(Claude's choice: 0129 accepts every Debian finding with no fix yet, and PostGIS's MariaDB client libraries by name, so these aren't new in the sense of 0157 point 3)*
 
 ## Consequences
 - No code changes. The `v1.0.0-rc.3` run's publish step waits for the owner's hand test, then the owner's approval.
