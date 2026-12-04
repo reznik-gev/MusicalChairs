@@ -168,7 +168,7 @@ Musical Chairs design decisions, one document per decision. Part of the [Musical
 | 0154 | 2026-11-22 | [Stacked PRs stay as they are until after 1.3, and then the workflow is simplified](0154-2026-11-22-stacks-stay-until-after-1-3.md) | Accepted |
 | 0155 | 2026-11-22 | [Comments in scripts and config files wrap at 100 characters, written down but not checked](0155-2026-11-22-line-widths.md) | Accepted |
 | 0156 | 2026-11-27 | [The guide's GIFs show the version being released](0156-2026-11-27-the-guides-gifs-show-the-version-being-released.md) | Accepted |
-| 0157 | 2026-11-27 | [What to do about 1.0.0's scan findings](0157-2026-11-27-what-to-do-about-1-0-0s-scan-findings.md) | Accepted (also who checks a release before and after it's published; a dropped candidate by 0159; rc.3's findings by 0160) |
+| 0157 | 2026-11-27 | [What to do about 1.0.0's scan findings](0157-2026-11-27-what-to-do-about-1-0-0s-scan-findings.md) | Accepted (also who checks a release before and after it's published; a dropped candidate by 0159; rc.3's findings and the hand test before publishing by 0160) |
 | 0158 | 2026-11-27 | [A README at the top of the release bundle](0158-2026-11-27-a-readme-at-the-top-of-the-release-bundle.md) | Accepted |
 | 0159 | 2026-12-02 | [What the 1.0.0-rc.2 hand test changes](0159-2026-12-02-what-the-1-0-0-rc-2-hand-test-changes.md) | Accepted |
-| 0160 | 2026-12-04 | [What to do about 1.0.0-rc.3's scan findings](0160-2026-12-04-what-to-do-about-1-0-0-rc-3s-scan-findings.md) | Accepted |
+| 0160 | 2026-12-04 | [What to do about 1.0.0-rc.3's scan findings](0160-2026-12-04-what-to-do-about-1-0-0-rc-3s-scan-findings.md) | Accepted (also: the hand test comes before publishing) |
