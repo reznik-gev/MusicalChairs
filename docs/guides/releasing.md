@@ -23,7 +23,7 @@ A PR that changes something users or operators notice adds a line under `## [Unr
 5. **Check the run together, before approving** ([0157](../decisions/0157-2026-11-27-what-to-do-about-1-0-0s-scan-findings.md)). The workflow waits at the `release` environment. A Claude Code session reads the run and reports:
    - each job's result, and which checks and browser tests actually ran;
    - the version, whether it's a pre-release, and the notes;
-   - every vulnerability finding, compared with the accepted ones in [0129](../decisions/0129-2026-11-08-first-scan-findings.md) and 0157. The findings only warn, so nothing stops a release that has them. The session brings only what's new or newly fixable, each with a recommendation.
+   - every vulnerability finding, compared with the accepted ones in [0129](../decisions/0129-2026-11-08-first-scan-findings.md), 0157 and the records that refine them, such as [0160](../decisions/0160-2026-12-04-what-to-do-about-1-0-0-rc-3s-scan-findings.md). The findings only warn, so nothing stops a release that has them. The session brings only what's new or newly fixable, each with a recommendation.
 
    The owner decides to fix or accept each of those. Accepted ones are written into a record. A fix goes in a PR, and then a new release candidate.
 6. **Approve the publish step** (the owner): **Review deployments → Approve**. The repository is public, so the release is public from then on. Only then does the GitHub Release appear, with the bundle, its `.sha256` file and the changelog entry as its notes. The session checks the Release page: title, pre-release mark, notes and both files.

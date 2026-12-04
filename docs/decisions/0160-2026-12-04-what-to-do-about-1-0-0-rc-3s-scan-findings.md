@@ -32,5 +32,6 @@ For the `sqlite-libs` findings:
 2. **The new Debian findings with no fix**, `libexpat1` and `libmariadb3` with `mariadb-common`, fall under [0129](0129-2026-11-08-first-scan-findings.md)'s acceptance, and weren't brought to the owner as choices. *(Claude's choice: 0129 accepts every Debian finding with no fix yet, and PostGIS's MariaDB client libraries by name, so these aren't new in the sense of 0157 point 3)*
 
 ## Consequences
+- The [releasing guide](../guides/releasing.md) compares a run's findings with 0129, 0157 and the records that refine them, so this record's acceptance holds for the next run too.
 - No code changes. The `v1.0.0-rc.3` run's publish step waits for the owner's hand test, then the owner's approval.
 - **Look again** when a release's scan shows `sqlite-libs` fixed in `musical-chairs-keycloak`, and when `libexpat1` or `libmariadb3` get a fix.
