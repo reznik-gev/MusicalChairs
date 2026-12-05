@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "@/api/client";
 import { useSessionExpired } from "@/auth/expiry";
 import { initials, navigation } from "@/auth/session";
-import { ADMIN, renderApp } from "@/test/renderApp";
+import { ADMIN, renderApp, STUB_VERSION } from "@/test/renderApp";
 
 let assigned: string[] = [];
 
@@ -26,8 +26,8 @@ afterEach(() => {
 const SIGNED_OUT = { logout_url: "/auth/realms/musical-chairs/logout" };
 /** The account menu's button is named after the signed-in user, ADMIN. */
 const ACCOUNT_MENU = { name: `Account: ${ADMIN.name}` };
-/** Tests build without MUSICAL_CHAIRS_VERSION, so vite.config.ts sets the version to 0.0.0-dev. */
-const DEV_VERSION_LINE = "Musical Chairs 0.0.0-dev";
+/** The release, as the stubbed /version.json names it (docs/0161). */
+const VERSION_LINE = `Musical Chairs ${STUB_VERSION}`;
 
 describe("session (docs/0038, docs/0087)", () => {
   it("sends a signed-out visitor to sign in, coming back to the same page", async () => {
@@ -53,7 +53,7 @@ describe("session (docs/0038, docs/0087)", () => {
   it("shows the release version at the bottom of the menu (docs/0104)", async () => {
     await renderApp("/floors");
     await userEvent.click(await screen.findByRole("button", ACCOUNT_MENU));
-    expect(within(screen.getByRole("menu")).getByText(DEV_VERSION_LINE)).toBeInTheDocument();
+    expect(await within(screen.getByRole("menu")).findByText(VERSION_LINE)).toBeInTheDocument();
   });
 
   it("explains when the server can't be reached", async () => {

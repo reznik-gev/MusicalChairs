@@ -89,6 +89,14 @@ try: print(urllib.request.urlopen('http://localhost:8000/readyz').read().decode(
 except urllib.error.HTTPError as e: print(e.code, e.read().decode())")"
 expect "the API is ready" "$readyz" '"status":"ready"'
 expect "the API runs this release" "$readyz" "\"version\":\"$version\""
+# No image holds the version: it comes from the installation's .env, so a promoted bundle reports
+# its own release (docs/0161).
+expect "the app is told this release" "$(curl -fsSk "$url/version.json")" "{\"version\":\"$version\"}"
+for image in api web keycloak backup; do
+  expect "musical-chairs-$image is labelled ${version%%-*}" \
+    "$(as_root docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' "musical-chairs-$image:$version")" \
+    "${version%%-*}"
+done
 expect "the API refuses requests without sign-in" "$(status -k "$url/api/v1/auth/me")" "401"
 expect "Keycloak names the public URL as its issuer" \
   "$(curl -fsSk "$url/auth/realms/musical-chairs/.well-known/openid-configuration")" \

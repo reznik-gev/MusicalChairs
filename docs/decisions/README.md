@@ -74,7 +74,7 @@ Musical Chairs design decisions, one document per decision. Part of the [Musical
 | 0060 | 2026-10-08 | [Reverse proxy & TLS: Nginx](0060-2026-10-08-reverse-proxy.md)            | Accepted (refined by 0098) |
 | 0061 | 2026-10-08 | [Tests: mostly mocked DB + targeted DB integration](0061-2026-10-08-test-strategy.md) | Accepted (in-memory tests for every area after 1.2, by 0110) |
 | 0062 | 2026-10-08 | [Tooling: Ruff + mypy, ESLint + Prettier](0062-2026-10-08-code-quality-tooling.md) | Accepted (refined by 0148, 0151 and 0155) |
-| 0063 | 2026-10-08 | [Release versioning: SemVer](0063-2026-10-08-release-versioning.md)       | Accepted |
+| 0063 | 2026-10-08 | [Release versioning: SemVer](0063-2026-10-08-release-versioning.md)       | Accepted (the version is read at run time, by 0161) |
 | 0064 | 2026-10-08 | [Branching: trunk-based with PRs](0064-2026-10-08-branching-workflow.md)  | Accepted (merge method superseded by 0069; supported versions in 0104) |
 | 0065 | 2026-10-08 | [Python 3.13 & dev tooling (uv, Node LTS, pnpm)](0065-2026-10-08-python-version-and-dev-tooling.md) | Accepted (Python version superseded by 0091) |
 | 0066 | 2026-10-08 | [Frontend state & UI: Zustand + shadcn/ui](0066-2026-10-08-frontend-state-and-ui-components.md) | Accepted (lower confidence) |
@@ -108,14 +108,14 @@ Musical Chairs design decisions, one document per decision. Part of the [Musical
 | 0094 | 2026-10-16 | [Move the 3D view past v1; show heights in 2D instead](0094-2026-10-16-3d-view-after-v1.md) | Accepted |
 | 0095 | 2026-10-16 | [Heights on the plan, Catalog and Devices screens (frontend phase 3c)](0095-2026-10-16-heights-catalog-and-devices.md) | Accepted |
 | 0096 | 2026-10-16 | [Test data and test-double conventions](0096-2026-10-16-test-conventions.md) | Accepted |
-| 0097 | 2026-10-18 | [Production container images](0097-2026-10-18-production-images.md) | Accepted (refined by 0098, 0129) |
+| 0097 | 2026-10-18 | [Production container images](0097-2026-10-18-production-images.md) | Accepted (refined by 0098, 0129, 0161) |
 | 0098 | 2026-10-18 | [The web entry point: TLS modes, compression, HSTS and the Keycloak console](0098-2026-10-18-web-entry-point.md) | Accepted |
 | 0099 | 2026-10-18 | [The production Compose stack: secrets, data and how it's wired](0099-2026-10-18-production-compose.md) | Accepted |
 | 0100 | 2026-10-19 | [The @claude bot runs the checks and searches the web](0100-2026-10-19-claude-bot-tools.md) | Superseded by 0101 |
 | 0101 | 2026-10-19 | [Claude on GitHub reviews; it doesn't write code](0101-2026-10-19-claude-reviews-only.md) | Accepted (who asks for re-reviews in 0134) |
-| 0102 | 2026-10-19 | [The release workflow: build, test and publish the bundle](0102-2026-10-19-release-workflow.md) | Accepted (upgrade test refined by 0107; checking a run before publishing, and the hand test, by 0157) |
+| 0102 | 2026-10-19 | [The release workflow: build, test and publish the bundle](0102-2026-10-19-release-workflow.md) | Accepted (upgrade test refined by 0107; checking a run before publishing, and the hand test, by 0157; promoting a candidate by 0161) |
 | 0103 | 2026-10-19 | [A live demo with a made-up company, and a script](0103-2026-10-19-demo.md) | Accepted (used to check PRs in 0136) |
-| 0104 | 2026-10-21 | [What 1.0.0 includes, which versions get fixes, and what comes right after](0104-2026-10-21-v1-release-scope-and-support.md) | Accepted (AD sync in 1.1 and Kubernetes in 1.2 by 0108; the move planner in 1.3 by 0145) |
+| 0104 | 2026-10-21 | [What 1.0.0 includes, which versions get fixes, and what comes right after](0104-2026-10-21-v1-release-scope-and-support.md) | Accepted (AD sync in 1.1 and Kubernetes in 1.2 by 0108; the move planner in 1.3 by 0145; the web app's version from nginx by 0161) |
 | 0105 | 2026-10-21 | [Request logs, readiness, metrics and tracing](0105-2026-10-21-metrics-and-tracing.md) | Accepted (the schema check at startup refined by 0109, CPU and memory by 0111, Keycloak's readiness by 0116) |
 | 0106 | 2026-10-21 | [Backups: our own image, with schedules in `backups.yml`](0106-2026-10-21-backups.md) | Accepted (refined by 0115, 0138) |
 | 0107 | 2026-10-21 | [`bin/musical-chairs`: a thin bash script on the Docker host](0107-2026-10-21-operator-cli.md) | Accepted (a failed restore refined by 0118, recovering on a new host by 0119, disk per release by 0120, restoring one database by 0138, the first admin by 0159) |
@@ -172,3 +172,4 @@ Musical Chairs design decisions, one document per decision. Part of the [Musical
 | 0158 | 2026-11-27 | [A README at the top of the release bundle](0158-2026-11-27-a-readme-at-the-top-of-the-release-bundle.md) | Accepted |
 | 0159 | 2026-12-02 | [What the 1.0.0-rc.2 hand test changes](0159-2026-12-02-what-the-1-0-0-rc-2-hand-test-changes.md) | Accepted |
 | 0160 | 2026-12-04 | [What to do about 1.0.0-rc.3's scan findings](0160-2026-12-04-what-to-do-about-1-0-0-rc-3s-scan-findings.md) | Accepted (also: the hand test comes before publishing) |
+| 0161 | 2026-12-05 | [A release is its tested candidate, promoted: same images, new wrapper](0161-2026-12-05-a-release-is-its-candidate-promoted.md) | Accepted |

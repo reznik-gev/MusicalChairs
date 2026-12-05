@@ -2,6 +2,7 @@
 
 - **Date:** 2026-10-08
 - **Status:** Accepted
+- **Refined by:** [0161](0161-2026-12-05-a-release-is-its-candidate-promoted.md) (the version is read when the app starts, not built in)
 
 ## Options considered
 - **SemVer** ✅

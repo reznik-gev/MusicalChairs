@@ -2,19 +2,36 @@ import { fileURLToPath, URL } from "node:url";
 
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
+import type { Connect, Plugin } from "vite";
 import { defineConfig } from "vitest/config";
+
+/**
+ * `GET /version.json` in `pnpm dev` and `pnpm preview`, as musical-chairs-web's nginx answers it in production: the
+ * release from MUSICAL_CHAIRS_VERSION, or 0.0.0-dev. Nothing compiles the version into the app, so a release
+ * candidate's images can be promoted to the release unchanged (docs/0161). The demo sets it to show a release in the
+ * guide's GIFs (docs/0156).
+ */
+function versionJson(): Plugin {
+  const serve: Connect.NextHandleFunction = (req, res, next) => {
+    if (req.url?.split("?")[0] !== "/version.json") return next();
+    res.setHeader("Content-Type", "application/json");
+    res.setHeader("Cache-Control", "no-cache");
+    res.end(JSON.stringify({ version: process.env.MUSICAL_CHAIRS_VERSION || "0.0.0-dev" }));
+  };
+  return {
+    name: "musical-chairs-version-json",
+    configureServer: (server) => void server.middlewares.use(serve),
+    configurePreviewServer: (server) => void server.middlewares.use(serve),
+  };
+}
 
 // In development the browser talks to Vite only; /api and /auth are proxied so that
 // frontend, API and Keycloak share one origin, as nginx does in production (docs/0038, 0060).
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), versionJson()],
   define: {
     // `vite build --mode bench` includes the /bench routes (docs/0073).
     "import.meta.env.VITE_BENCH": JSON.stringify(mode === "bench" ? "1" : ""),
-    // The release, from the same MUSICAL_CHAIRS_VERSION the images are built with (docs/0063, 0104).
-    "import.meta.env.VITE_MUSICAL_CHAIRS_VERSION": JSON.stringify(
-      process.env.MUSICAL_CHAIRS_VERSION || "0.0.0-dev",
-    ),
   },
   build: {
     ...(mode === "bench" ? { outDir: "dist-bench" } : {}),

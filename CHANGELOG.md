@@ -6,6 +6,10 @@ Versions follow MAJOR.MINOR.PATCH ([0063](docs/decisions/0063-2026-10-08-release
 
 ## [Unreleased]
 
+### For operators
+- A release is now its last release candidate, unchanged: the images are the ones that were tested, byte for byte. Only the bundle around them names the release.
+- Each image's `org.opencontainers.image.version` label names the release without `-rc.N`, in release candidates too. Musical Chairs reads its version from `MUSICAL_CHAIRS_VERSION` in `.env` when it starts, and the app asks for it at `/version.json`.
+
 ## [1.0.0] - 2026-11-27
 The first release.
 
