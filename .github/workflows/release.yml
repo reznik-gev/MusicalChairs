@@ -1,7 +1,10 @@
 # Build, test and publish the offline release bundle (docs/0102, docs/guides/releasing.md).
 #
 #   push a tag vX.Y.Z or vX.Y.Z-rc.N   build, test, wait for approval, publish a GitHub Release
-#   Run workflow (Actions tab)         a dry run: build and test from the chosen branch, no publish
+#                                      vX.Y.Z on a published candidate's commit promotes that
+#                                      candidate instead of building: same images (docs/0161)
+#   Run workflow (Actions tab)         a dry run: build a candidate from the chosen branch, promote
+#                                      it, and test the promoted bundle, no publish
 #   a PR that changes the release      a dry run, so changes to this machinery are tested
 #     workflow or its scripts          before they merge (ordinary PRs never run it, docs/0099)
 name: release
@@ -16,6 +19,7 @@ on:
       - deploy/bin/musical-chairs
       - deploy/bundle.sh
       - deploy/bundle-readme.md
+      - deploy/promote.sh
       - deploy/test-upgrade.sh
       - deploy/test-bundle.sh
       - deploy/release-notes.sh
@@ -35,6 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
+      candidate: ${{ steps.version.outputs.candidate }}
       publish: ${{ steps.version.outputs.publish }}
       prerelease: ${{ steps.version.outputs.prerelease }}
     steps:
@@ -44,6 +49,8 @@ jobs:
 
       - name: Work out the version
         id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           fail() { echo "::error::$1"; exit 1; }
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
@@ -61,11 +68,37 @@ jobs:
             fi
             publish=true
             prerelease=$([[ "$version" == *-rc.* ]] && echo true || echo false)
+            build_as="$version"
+            candidate=""
+            # A release is its tested candidate, promoted (docs/0161): the newest published
+            # vX.Y.Z-rc.N on this commit. Without any candidate (a quick hotfix), it's built.
+            if [[ "$prerelease" == false ]]; then
+              mapfile -t candidates < <(
+                gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 1000 \
+                  --json tagName,isPrerelease --jq '.[] | select(.isPrerelease) | .tagName' |
+                  grep -F "v$version-rc." | grep -E "^v$version-rc\.[0-9]+$" | sort -V -r || true
+              )
+              for tag in "${candidates[@]}"; do
+                git fetch --quiet --force origin "refs/tags/$tag:refs/tags/$tag"
+                if [[ "$(git rev-parse "$tag^{commit}")" == "$GITHUB_SHA" ]]; then
+                  candidate="$tag"
+                  break
+                fi
+              done
+              if ((${#candidates[@]} > 0)) && [[ -z "$candidate" ]]; then
+                fail "$version has published candidates (${candidates[*]}), but none is on this commit: tag the good candidate's commit (docs/0161)"
+              fi
+              [[ -z "$candidate" ]] || build_as=""
+            fi
           else
             version="0.0.0-dryrun.$GITHUB_RUN_NUMBER"
             notes=(--not-a-release Unreleased) # a dry run publishes nothing (docs/0102)
             publish=false
             prerelease=false
+            # Every dry run builds a candidate and promotes it, so promoting is tested too
+            # (docs/0161).
+            build_as="$version-rc.1"
+            candidate=""
           fi
           mkdir dist
           deploy/release-notes.sh "${notes[@]}" > dist/release-notes.md
@@ -73,17 +106,48 @@ jobs:
             echo "version=$version"
             echo "publish=$publish"
             echo "prerelease=$prerelease"
+            echo "build_as=$build_as"
+            echo "candidate=$candidate"
           } >> "$GITHUB_OUTPUT"
-          echo "Version $version (publish: $publish, pre-release: $prerelease). Notes:"
+          echo "Version $version (publish: $publish, pre-release: $prerelease)."
+          if [[ -n "$candidate" ]]; then
+            echo "Promoting $candidate: nothing is built."
+          else
+            echo "Building the images as $build_as."
+          fi
+          echo "Notes:"
           cat dist/release-notes.md
 
       - uses: docker/setup-buildx-action@v4
+        if: steps.version.outputs.build_as != ''
       # Exposes the Actions cache token to `docker buildx` for the gha build cache.
       - uses: crazy-max/ghaction-github-runtime@v4
+        if: steps.version.outputs.build_as != ''
       - name: Build musical-chairs-api, musical-chairs-web, musical-chairs-keycloak and musical-chairs-backup
-        run: MUSICAL_CHAIRS_BUILD_CACHE=gha deploy/build-images.sh "${{ steps.version.outputs.version }}"
+        if: steps.version.outputs.build_as != ''
+        run: MUSICAL_CHAIRS_BUILD_CACHE=gha deploy/build-images.sh "${{ steps.version.outputs.build_as }}"
       - name: Assemble the bundle
-        run: deploy/bundle.sh "${{ steps.version.outputs.version }}" dist/release-notes.md dist
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          BUILD_AS: ${{ steps.version.outputs.build_as }}
+          CANDIDATE: ${{ steps.version.outputs.candidate }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$BUILD_AS" == "$VERSION" ]]; then
+            deploy/bundle.sh "$VERSION" dist/release-notes.md dist
+            exit 0
+          fi
+          # Promote a candidate (docs/0161): the published one, or the one a dry run just built.
+          if [[ -n "$CANDIDATE" ]]; then
+            gh release download "$CANDIDATE" --repo "$GITHUB_REPOSITORY" \
+              --pattern "musical-chairs-${CANDIDATE#v}.tar.gz*" --dir candidate/
+            from="${CANDIDATE#v}"
+          else
+            deploy/bundle.sh "$BUILD_AS" dist/release-notes.md candidate
+            from="$BUILD_AS"
+          fi
+          deploy/promote.sh "candidate/musical-chairs-$from.tar.gz" "$VERSION" dist/release-notes.md dist
+          rm -rf candidate
 
       # What this release ships with, in the run's summary (docs/0128). Both only warn.
       - name: Vulnerability scan of the images

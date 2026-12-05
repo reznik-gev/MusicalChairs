@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Build the Musical Chairs images locally (docs/0097): musical-chairs-api, musical-chairs-web,
-# musical-chairs-keycloak and musical-chairs-backup (docs/0106), tagged <version>.
+# musical-chairs-keycloak and musical-chairs-backup (docs/0106), tagged <version>. No image holds
+# the version: each part reads it from compose when it starts, so a release candidate's images can
+# be promoted to the release unchanged (deploy/promote.sh, docs/0161). Their version label is
+# <version> without its pre-release part: 1.2.0 for 1.2.0-rc.1, 0.0.0 for 0.0.0-dev.
 #   deploy/build-images.sh            # tagged 0.0.0-dev
 #   deploy/build-images.sh 1.2.0
 # Run from anywhere; needs Docker with BuildKit (the default since Docker 23).
@@ -12,7 +15,7 @@ version="${1:-0.0.0-dev}"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 args=(
   --platform linux/amd64
-  --build-arg "MUSICAL_CHAIRS_VERSION=$version"
+  --build-arg "MUSICAL_CHAIRS_VERSION=${version%%-*}"
   --build-arg "MUSICAL_CHAIRS_REVISION=$(git -C "$root" rev-parse HEAD)"
   --build-arg "MUSICAL_CHAIRS_CREATED=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 )

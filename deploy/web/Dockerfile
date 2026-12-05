@@ -11,15 +11,16 @@ RUN corepack enable
 COPY --from=frontend package.json pnpm-lock.yaml ./
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --frozen-lockfile
 COPY --from=frontend . .
-# The app shows the release in its user menu (docs/0104).
-ARG MUSICAL_CHAIRS_VERSION=0.0.0-dev
-RUN MUSICAL_CHAIRS_VERSION="${MUSICAL_CHAIRS_VERSION}" pnpm build
+# No version is compiled in: the app asks nginx for /version.json, which comes from
+# MUSICAL_CHAIRS_VERSION when the container starts (docs/0161).
+RUN pnpm build
 # Compressed once here, served as is (gzip_static), so no CPU is spent per request (docs/0098).
 RUN find dist -type f \( -name '*.js' -o -name '*.css' -o -name '*.html' -o -name '*.svg' \
       -o -name '*.json' \) -size +1k -exec gzip -k -9 {} +
 
 FROM nginxinc/nginx-unprivileged:1.31
-ARG MUSICAL_CHAIRS_VERSION=0.0.0-dev
+# Only the image's label: X.Y.Z without -rc.N (docs/0161).
+ARG MUSICAL_CHAIRS_VERSION=0.0.0
 ARG MUSICAL_CHAIRS_REVISION=unknown
 ARG MUSICAL_CHAIRS_CREATED=unknown
 LABEL org.opencontainers.image.title="musical-chairs-web" \
@@ -41,7 +42,8 @@ COPY musical_chairs/ /etc/nginx/musical_chairs/
 COPY html/ /usr/share/nginx/musical_chairs/
 COPY --chmod=755 docker-entrypoint.d/40-musical-chairs.sh /docker-entrypoint.d/
 COPY --from=build /src/dist /usr/share/nginx/html
-ENV MUSICAL_CHAIRS_VERSION="${MUSICAL_CHAIRS_VERSION}" \
+# MUSICAL_CHAIRS_VERSION: the release, set by compose; 0.0.0-dev when run alone (docs/0161).
+ENV MUSICAL_CHAIRS_VERSION=0.0.0-dev \
     MUSICAL_CHAIRS_WEB_TLS=on \
     MUSICAL_CHAIRS_PUBLIC_URL="" \
     MUSICAL_CHAIRS_TLS_CERT=/etc/musical_chairs/tls/tls.crt \

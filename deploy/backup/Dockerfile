@@ -1,6 +1,8 @@
 # Musical Chairs backup image (docs/0058, docs/0106): musical-chairs-backup with PostgreSQL 18's
 # client tools. Build: deploy/build-images.sh, or
 #   docker build --build-context backup=backup -t musical-chairs-backup deploy/backup
+# The version is only the image's label; the service reads MUSICAL_CHAIRS_VERSION from compose
+# (docs/0161).
 
 FROM python:3.14-slim AS build
 COPY --from=ghcr.io/astral-sh/uv:0.12 /uv /bin/uv
@@ -12,7 +14,7 @@ COPY --from=backup src ./src
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev
 
 FROM python:3.14-slim
-ARG MUSICAL_CHAIRS_VERSION=0.0.0-dev
+ARG MUSICAL_CHAIRS_VERSION=0.0.0
 ARG MUSICAL_CHAIRS_REVISION=unknown
 ARG MUSICAL_CHAIRS_CREATED=unknown
 LABEL org.opencontainers.image.title="musical-chairs-backup" \
@@ -45,7 +47,7 @@ RUN apt-get update \
 RUN useradd --system --uid 999 --home-dir /app musical-chairs-backup
 WORKDIR /app
 COPY --from=build --chown=999:999 /app /app
-ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1 MUSICAL_CHAIRS_VERSION="${MUSICAL_CHAIRS_VERSION}"
+ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1
 USER 999
 EXPOSE 9465
 CMD ["musical-chairs-backup", "serve"]

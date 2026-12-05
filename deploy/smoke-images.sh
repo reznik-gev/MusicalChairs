@@ -6,11 +6,14 @@
 # refusal to start on an unmigrated database; the web
 # image in both TLS modes (docs/0098), serving the app, proxying to the API and closing Keycloak's
 # admin console; Keycloak starting optimized against PostgreSQL with the realm imported; and the
-# backup image with PostgreSQL 18's tools.
+# backup image with PostgreSQL 18's tools. The API and the web image report the version they're
+# started with, not one built in (docs/0161).
 # Ports 18000-18088, 18443, 19000 and 19464 on this machine must be free; needs curl and openssl.
 set -euo pipefail
 
 version="${1:-0.0.0-dev}"
+# What compose would pass from .env: no image holds the version, so the answers name this one.
+runtime_version="$version+smoke"
 run="musical-chairs-smoke-$$"
 net="$run-net"
 tmp="$(mktemp -d)"
@@ -68,6 +71,7 @@ api_env=(
   -e MUSICAL_CHAIRS_SESSION_ENCRYPTION_KEY="$(head -c 32 /dev/urandom | base64 | tr '+/' '-_')"
   -e MUSICAL_CHAIRS_OIDC_CLIENT_SECRET=smoke-secret
   -e MUSICAL_CHAIRS_API_WORKERS=2
+  -e MUSICAL_CHAIRS_VERSION="$runtime_version"
 )
 # It must also stop, not keep restarting its workers: `timeout` would end that with 124. (uvicorn's
 # supervisor exits 0 when a worker fails to start, so 0 is what stopping looks like.)
@@ -87,15 +91,26 @@ wait_for http://localhost:18000/healthz 60 || { docker logs "$run-api"; exit 1; 
 for _ in 1 2 3 4 5 6; do curl -s -o /dev/null http://localhost:18000/no-such-path; done
 expect "api metrics add up every worker" "$(curl -fsS http://localhost:19464/metrics)" \
   'musical_chairs_http_requests_total{method="GET",route="unmatched",status="404"} 6.0'
-expect "api /healthz reports the version" "$(curl -fsS http://localhost:18000/healthz)" "\"version\":\"$version\""
+expect "api /healthz reports the version it was started with" "$(curl -fsS http://localhost:18000/healthz)" \
+  "\"version\":\"$runtime_version\""
 expect "api runs as non-root" "$(docker exec "$run-api" id -u)" "10001"
 expect "migrate job has the migrations" "$(docker run --rm "musical-chairs-api:$version" alembic heads)" "(head)"
 
 echo "== musical-chairs-web, MUSICAL_CHAIRS_WEB_TLS=off (behind a trusted proxy)"
 docker run -d --name "$run-web" --network "$net" -p 18080:8080 -p 18081:8081 \
-  -e MUSICAL_CHAIRS_WEB_TLS=off -e MUSICAL_CHAIRS_TRUSTED_PROXIES=0.0.0.0/0 "musical-chairs-web:$version" >/dev/null
+  -e MUSICAL_CHAIRS_WEB_TLS=off -e MUSICAL_CHAIRS_TRUSTED_PROXIES=0.0.0.0/0 \
+  -e MUSICAL_CHAIRS_VERSION="$runtime_version" "musical-chairs-web:$version" >/dev/null
 wait_for http://localhost:18081/healthz 30 || { docker logs "$run-web"; exit 1; }
-expect "web /healthz reports the version" "$(curl -fsS http://localhost:18081/healthz)" "\"version\":\"$version\""
+expect "web /healthz reports the version it was started with" "$(curl -fsS http://localhost:18081/healthz)" \
+  "\"version\":\"$runtime_version\""
+expect "web tells the app its version (docs/0161)" "$(curl -fsS http://localhost:18080/version.json)" \
+  "{\"version\":\"$runtime_version\"}"
+expect "web never caches the version" "$(curl -fsSI http://localhost:18080/version.json)" "no-cache"
+for image in api web keycloak backup; do
+  expect "musical-chairs-$image is labelled with the release, without -rc.N" \
+    "$(docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' "musical-chairs-$image:$version")" \
+    "${version%%-*}"
+done
 expect "web serves the app" "$(curl -fsS http://localhost:18080/)" '<div id="root">'
 expect "web serves client routes from index.html" "$(curl -fsS http://localhost:18080/floors/x)" '<div id="root">'
 headers="$(curl -fsSI http://localhost:18080/)"
@@ -143,6 +158,9 @@ expect "web limits Keycloak's admin console to MUSICAL_CHAIRS_KEYCLOAK_ADMIN_FRO
   "$(status -k https://localhost:18443/auth/admin/)" "403"
 expect "web refuses to start with TLS on and no certificate" \
   "$(docker run --rm -e MUSICAL_CHAIRS_PUBLIC_URL=https://x "musical-chairs-web:$version" 2>&1 || true)" "no certificate"
+expect "web refuses to start with a version that could break its config" \
+  "$(docker run --rm -e MUSICAL_CHAIRS_WEB_TLS=off -e "MUSICAL_CHAIRS_VERSION=1.0';" "musical-chairs-web:$version" 2>&1 || true)" \
+  "must be a version like 1.2.0"
 
 echo "== musical-chairs-keycloak"
 docker run -d --name "$run-kc" --network "$net" -p 18082:8080 -p 19000:9000 \

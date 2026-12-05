@@ -3,6 +3,9 @@
 #   docker run ... musical-chairs-api alembic upgrade head        (docs/0056)
 # Build: deploy/build-images.sh, or
 #   docker build --build-arg MUSICAL_CHAIRS_VERSION=1.2.0 -t musical-chairs-api backend
+# The version is only the image's label, X.Y.Z without -rc.N. The API reads the release it runs
+# as from MUSICAL_CHAIRS_VERSION when it starts, set by compose, so a release candidate's image
+# can be promoted to its release unchanged (docs/0161).
 
 FROM python:3.14-slim AS build
 COPY --from=ghcr.io/astral-sh/uv:0.12 /uv /bin/uv
@@ -19,7 +22,7 @@ COPY migrations ./migrations
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev
 
 FROM python:3.14-slim
-ARG MUSICAL_CHAIRS_VERSION=0.0.0-dev
+ARG MUSICAL_CHAIRS_VERSION=0.0.0
 ARG MUSICAL_CHAIRS_REVISION=unknown
 ARG MUSICAL_CHAIRS_CREATED=unknown
 LABEL org.opencontainers.image.title="musical-chairs-api" \
@@ -46,7 +49,7 @@ COPY --from=build --chown=musical_chairs:musical_chairs /app /app
 # PROMETHEUS_MULTIPROC_DIR, which exists for every process (the migrate job too) and is emptied each
 # time the API starts.
 ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1 \
-    MUSICAL_CHAIRS_VERSION="${MUSICAL_CHAIRS_VERSION}" MUSICAL_CHAIRS_ENVIRONMENT=production \
+    MUSICAL_CHAIRS_ENVIRONMENT=production \
     MUSICAL_CHAIRS_API_WORKERS=4 FORWARDED_ALLOW_IPS="*" PROMETHEUS_MULTIPROC_DIR=/tmp/musical-chairs-metrics
 RUN install -d -o 10001 -g 10001 /tmp/musical-chairs-metrics
 USER 10001

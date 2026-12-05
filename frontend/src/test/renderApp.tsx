@@ -50,11 +50,16 @@ export function spyBackend(routes: Routes) {
   return { calls };
 }
 
+/** The release /version.json names in the tests. */
+export const STUB_VERSION = "1.2.3";
+
 export async function renderApp(path: string, routes: Routes = {}) {
   const backend = spyBackend({
     "GET /api/v1/auth/me": { status: 200, body: ADMIN },
     "GET /api/v1/me/preferences": { status: 200, body: {} },
     "PUT /api/v1/me/preferences": { status: 200, body: {} },
+    // What musical-chairs-web's nginx answers from MUSICAL_CHAIRS_VERSION (docs/0161).
+    "GET /version.json": { status: 200, body: { version: STUB_VERSION } },
     ...routes,
   });
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });

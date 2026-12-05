@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
-import { act, cleanup, screen, within } from "@testing-library/react";
+import { act, cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import i18n from "@/i18n";
 import { applyTheme, useTheme } from "@/lib/theme";
-import { renderApp as render } from "@/test/renderApp";
+import { renderApp as render, STUB_VERSION } from "@/test/renderApp";
 
 import { useSidebar } from "./sidebarState";
 
@@ -21,8 +21,8 @@ afterEach(async () => {
   useTheme.setState({ choice: "system" });
 });
 
-/** Tests build without MUSICAL_CHAIRS_VERSION, so vite.config.ts sets the version to 0.0.0-dev. */
-const DEV_VERSION_LINE = "Musical Chairs 0.0.0-dev";
+/** The release, as the stubbed /version.json names it (docs/0161). */
+const VERSION_LINE = `Musical Chairs ${STUB_VERSION}`;
 
 async function renderAt(path: string) {
   const { router } = await render(path);
@@ -61,9 +61,20 @@ describe("app shell (docs/0087)", () => {
   it("shows the release version at the bottom of the sidebar, unless collapsed (docs/0104)", async () => {
     await renderAt("/floors");
     const sidebar = screen.getByRole("complementary");
-    expect(within(sidebar).getByText(DEV_VERSION_LINE)).toBeInTheDocument();
+    expect(await within(sidebar).findByText(VERSION_LINE)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }));
-    expect(within(sidebar).queryByText(DEV_VERSION_LINE)).not.toBeInTheDocument();
+    expect(within(sidebar).queryByText(VERSION_LINE)).not.toBeInTheDocument();
+  });
+
+  it("asks nginx for the version when the app loads, and shows none if it can't tell (docs/0161)", async () => {
+    const { calls } = await render("/floors", { "GET /version.json": { status: 404 } });
+    await screen.findByRole("navigation", { name: "Main" });
+    await waitFor(() =>
+      expect(calls.some((r) => new URL(r.url).pathname === "/version.json")).toBe(true),
+    );
+    expect(
+      within(screen.getByRole("complementary")).queryByText(/^Musical Chairs /),
+    ).not.toBeInTheDocument();
   });
 
   it("dark mode puts the dark class on the page", () => {

@@ -11,7 +11,8 @@ ENV KC_DB=postgres \
 RUN /opt/keycloak/bin/kc.sh build
 
 FROM quay.io/keycloak/keycloak:26.8
-ARG MUSICAL_CHAIRS_VERSION=0.0.0-dev
+# Only the image's label: X.Y.Z without -rc.N (docs/0161).
+ARG MUSICAL_CHAIRS_VERSION=0.0.0
 ARG MUSICAL_CHAIRS_REVISION=unknown
 ARG MUSICAL_CHAIRS_CREATED=unknown
 LABEL org.opencontainers.image.title="musical-chairs-keycloak" \

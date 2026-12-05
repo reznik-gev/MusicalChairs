@@ -25,6 +25,7 @@ PostgreSQL is the published `postgis/postgis` image.
 | `MUSICAL_CHAIRS_KEYCLOAK_ADMIN_FROM` | (none) | Networks (CIDRs) allowed to open Keycloak's admin console at `/auth/admin`. Empty: nobody, through `musical-chairs-web`. |
 | `MUSICAL_CHAIRS_API_UPSTREAM`, `MUSICAL_CHAIRS_KEYCLOAK_UPSTREAM` | `api:8000`, `keycloak:8080` | Where the API and Keycloak are. |
 | `MUSICAL_CHAIRS_RESOLVER` | `127.0.0.11` | DNS server for those names (Docker's; a cluster DNS on Kubernetes). |
+| `MUSICAL_CHAIRS_VERSION` | `0.0.0-dev` | The release, set by compose from `.env`. Served to the app as `/version.json` and in `/healthz`: no image has the version built in, so a release candidate's images can be promoted to the release ([0161](../docs/decisions/0161-2026-12-05-a-release-is-its-candidate-promoted.md)). |
 
 Build and check them locally (Docker with BuildKit):
 ```bash
@@ -55,6 +56,8 @@ Each release is one file, `musical-chairs-<version>.tar.gz`, on the repository's
 | `bin/musical-chairs` | The operator's command (see [`bin/musical-chairs`](#binmusical-chairs)) |
 | `LICENSE`, `VERSION` | The licence, and the version |
 | `SHA256SUMS` | A checksum for every file above |
+
+A final release is usually its last release candidate, promoted by [`promote.sh`](promote.sh): the same images, in a bundle with the release's name and version ([0161](../docs/decisions/0161-2026-12-05-a-release-is-its-candidate-promoted.md), [releasing](../docs/guides/releasing.md#promoting-a-candidate)).
 
 To install from it:
 ```bash

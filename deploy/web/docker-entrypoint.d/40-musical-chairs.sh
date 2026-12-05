@@ -14,6 +14,7 @@
 #                                       separated.
 #   MUSICAL_CHAIRS_KEYCLOAK_ADMIN_FROM  CIDRs that may reach Keycloak's admin console. Empty:
 #                                       nobody.
+#   MUSICAL_CHAIRS_VERSION              the release, served to the app as /version.json (docs/0161).
 #   MUSICAL_CHAIRS_API_UPSTREAM, MUSICAL_CHAIRS_KEYCLOAK_UPSTREAM
 #                                       host:port of the API and Keycloak.
 set -eu
@@ -30,6 +31,13 @@ list() {
 
 out=/etc/nginx/conf.d/musical_chairs
 mkdir -p "$out"
+
+# The version goes into nginx's config as is, so only the characters a version has are allowed.
+version="${MUSICAL_CHAIRS_VERSION:-0.0.0-dev}"
+case "$version" in
+  *[!0-9A-Za-z.+-]*) fail "MUSICAL_CHAIRS_VERSION must be a version like 1.2.0, not '$version'" ;;
+esac
+echo "return 200 '{\"version\":\"$version\"}';" > "$out/version.inc"
 
 printf 'set $musical_chairs_api http://%s;\nset $musical_chairs_keycloak http://%s;\n' \
   "$MUSICAL_CHAIRS_API_UPSTREAM" "$MUSICAL_CHAIRS_KEYCLOAK_UPSTREAM" > "$out/upstreams.inc"

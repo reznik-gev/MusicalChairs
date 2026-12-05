@@ -2,12 +2,21 @@
 # Assemble the offline release bundle musical-chairs-<version>.tar.gz (docs/0054, docs/0102) from
 # images already built by deploy/build-images.sh <version>. Third-party images (PostGIS) are pulled.
 #   deploy/bundle.sh <version> <notes-file> [out-dir]     # out-dir defaults to ./dist
+#   deploy/bundle.sh --images-from <dir> <version> <notes-file> [out-dir]
+# --images-from takes third-party images from a release candidate's images/ folder, copied as they
+# are, instead of pulling them again (deploy/promote.sh, docs/0161).
 # Writes <out-dir>/musical-chairs-<version>.tar.gz and
 # <out-dir>/musical-chairs-<version>.tar.gz.sha256.
 set -euo pipefail
 
-version="${1:?usage: deploy/bundle.sh <version> <notes-file> [out-dir]}"
-notes="${2:?usage: deploy/bundle.sh <version> <notes-file> [out-dir]}"
+usage="usage: deploy/bundle.sh [--images-from <dir>] <version> <notes-file> [out-dir]"
+images_from=""
+if [[ "${1:-}" == --images-from ]]; then
+  images_from="$(cd "${2:?$usage}" && pwd)"
+  shift 2
+fi
+version="${1:?$usage}"
+notes="${2:?$usage}"
 out="${3:-dist}"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 name="musical-chairs-$version"
@@ -28,16 +37,21 @@ mapfile -t images < <(
 )
 echo "Images: ${images[*]}"
 for image in "${images[@]}"; do
+  # postgis/postgis:18-3.7 -> postgis_postgis_18-3.7.tar
+  file="${image//[\/:]/_}.tar"
   if [[ "$image" == musical-chairs-* ]]; then
     docker image inspect "$image" >/dev/null || {
       echo "FAIL: $image is missing; run deploy/build-images.sh $version first" >&2
       exit 1
     }
+  elif [[ -n "$images_from" ]]; then
+    [[ -f "$images_from/$file" ]] || { echo "FAIL: $images_from has no $file for $image" >&2; exit 1; }
+    cp "$images_from/$file" "$dir/images/$file"
+    continue
   else
     docker pull --quiet --platform linux/amd64 "$image"
   fi
-  # postgis/postgis:18-3.7 -> postgis_postgis_18-3.7.tar
-  docker save -o "$dir/images/${image//[\/:]/_}.tar" "$image"
+  docker save -o "$dir/images/$file" "$image"
 done
 
 cp "$root/deploy/compose/compose.yml" "$dir/compose/"
