@@ -172,3 +172,4 @@ Musical Chairs design decisions, one document per decision. Part of the [Musical
 | 0158 | 2026-11-27 | [A README at the top of the release bundle](0158-2026-11-27-a-readme-at-the-top-of-the-release-bundle.md) | Accepted |
 | 0159 | 2026-12-02 | [What the 1.0.0-rc.2 hand test changes](0159-2026-12-02-what-the-1-0-0-rc-2-hand-test-changes.md) | Accepted |
 | 0160 | 2026-12-04 | [What to do about 1.0.0-rc.3's scan findings](0160-2026-12-04-what-to-do-about-1-0-0-rc-3s-scan-findings.md) | Accepted (also: the hand test comes before publishing) |
+| 0162 | 2027-01-01 | [One workflow for coding assistants](0162-2027-01-01-one-workflow-for-coding-assistants.md) | Accepted |

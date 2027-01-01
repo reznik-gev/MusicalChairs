@@ -8,7 +8,7 @@ description: Write a Musical Chairs decision record. Claim its number, write it,
 Do these steps in order.
 
 ## 1. Get the decisions first
-Get the owner's answers to what is theirs to decide (AGENTS.md, "Working with the product owner"). Read the records the decision touches, and any it refines or supersedes.
+Get the owner's answers to what is theirs to decide ([AGENTS.md](../../../AGENTS.md), "Working with the product owner"). Read the records the decision touches, and any it refines or supersedes.
 
 ## 2. Claim the number
 Find the highest number taken anywhere:
@@ -43,7 +43,7 @@ Why this came up, and what's true today. Link the demo notes, review or PR that 
 - Each other option, with why it was set aside.
 
 ## Decision
-What was decided. Mark each point *(The owner's choice)* or *(agent's choice)*.
+What was decided. Mark each point *(The owner's choice)* or *(Agent's choice)*.
 
 ## Consequences
 What follows: code, guides or records that change, and work left for later.
@@ -66,9 +66,9 @@ rejects such a message before the commit is made, and a CI job fails the
 PR as a backstop. Refines 0069, 0070 and 0062.
 
 Co-Authored-By: <owner's name> <owner's email>
-Co-Authored-By: <actual agent name and verified attribution email, if available>
+Co-Authored-By: <assistant name> <assistant attribution email>
 ```
 Write it to a file and commit with `git commit -F <file>`: a multi-line `-m` gets mangled in PowerShell. Check `git config core.hooksPath` says `.githooks` (if not, set it). The reservation commit in step 2 is made with `git commit-tree`, which runs no hooks, and never reaches `main`.
 
 ## 6. Tell the owner
-List the *(agent's choice)* points in your reply, so the owner can check them before other work builds on them.
+List the *(Agent's choice)* points in your reply, so the owner can check them before other work builds on them.
