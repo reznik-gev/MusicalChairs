@@ -33,5 +33,5 @@ It takes about two minutes and ends with `Ready: open http://localhost:5173 …`
 
 ## 4. Tell the owner
 - What the demo shows now (PR and commit), and that it was reseeded.
-- What to check, and where (the page, floor or desk), with the screenshots (`SendUserFile`).
+- What to check, and where (the page, floor or desk), with the screenshots.
 - Sign-in: `dana.levin` (admin) or `sam.carter` (view only), password `demo`.

@@ -5,7 +5,7 @@ How changes get from a branch to `main`: branches, commits, reviews and merging.
 ## Branches and commits
 - Every change is a short-lived branch and a pull request into `main` (or into the PR below it, in a stack). Name branches by area and topic: `editor/height-cues`, `admin/devices`, `docs/testing-guide`.
 - Merges are **rebase-only**, so every commit lands on `main` as it is. Make each one a meaningful step that passes the checks on its own.
-- **Who wrote it.** A Claude Code session set up for the owner's GitHub App commits as `reznik-gev-claude[bot]` ([0139](../decisions/0139-2026-11-10-how-sessions-get-the-apps-tokens.md), [github-app-token](https://github.com/reznik-gev/GevTools/blob/main/github-app-token/README.md) in GevTools). Its messages end with two lines: `Co-Authored-By:` for the owner, with the name and email from `git config user.name` and `git config user.email`, and then the one for Claude. A session not set up for the App commits as the owner, with only Claude's line.
+- **Who wrote it.** A Claude Code session set up for the owner's GitHub App commits as `reznik-gev-claude[bot]` ([0139](../decisions/0139-2026-11-10-how-sessions-get-the-apps-tokens.md), [github-app-token](https://github.com/reznik-gev/GevTools/blob/main/github-app-token/README.md) in GevTools). Its messages end with two lines: `Co-Authored-By:` for the owner, with the name and email from `git config user.name` and `git config user.email`, and then the one for the assistant that did the work. A session acting as the owner commits as the owner, with only the assistant's line. Use the actual assistant's attribution.
 
 ## Commit messages
 Every commit message has three parts ([0148](../decisions/0148-2026-11-18-every-commit-message-has-a-body.md)):
@@ -21,7 +21,7 @@ the label was checked against an ASCII-only pattern. Labels may be in either
 language, so the check now accepts any letter.
 
 Co-Authored-By: <owner's name> <owner's email>
-Co-Authored-By: Claude <noreply@anthropic.com>
+Co-Authored-By: <assistant name> <assistant attribution email>
 ```
 
 - **Write the message to a file and commit with `git commit -F <file>`.** In PowerShell, a multi-line `-m` gets mangled, and once put a whole body on the summary line.
@@ -33,7 +33,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 - The description says what changes for the user, how it's built, what was decided along the way and how it was tested, including what wasn't tested.
 - A PR that changes something users or operators notice adds a line to `CHANGELOG.md` under **Unreleased** ([how](releasing.md#between-releases-keep-the-changelog)).
 - `ci-ok` must pass before a PR merges.
-- **Claude reviews** each PR when it's opened or marked ready, but not while it's a draft. It checks guide and decision compliance and maintainability ([0101](../decisions/0101-2026-10-19-claude-reviews-only.md)). Comment `@claude review` to have it look again. The session that opened the PR does this itself after each round of fixes. Each round starts when the owner says so, and there are as many as the owner wants ([0134](../decisions/0134-2026-11-09-from-request-to-main.md), [0142](../decisions/0142-2026-11-11-no-auto-fix.md)). Mention `@claude` anywhere else to ask it something. It answers with comments and suggestions and never changes code; coding happens in Claude Code sessions.
+- **Claude reviews** each PR when it's opened or marked ready, but not while it's a draft. It checks guide and decision compliance and maintainability ([0101](../decisions/0101-2026-10-19-claude-reviews-only.md)). Comment `@claude review` to have it look again. The session that opened the PR does this itself after each round of fixes. Each round starts when the owner says so, and there are as many as the owner wants ([0134](../decisions/0134-2026-11-09-from-request-to-main.md), [0142](../decisions/0142-2026-11-11-no-auto-fix.md)). Mention `@claude` anywhere else to ask it something. It answers with comments and suggestions and never changes code; coding happens in the session working on the PR.
 
 ## Review fixes are new commits
 **Fixes for review comments always go in as new commits on top of the PR.** Never amend, squash, fixup or otherwise rewrite commits that have been reviewed, so the reviewer can see exactly what changed since they looked. This holds when the only reviewer was the review bot, and when the bot itself asks for a commit to be reworded: reply that rewording needs the owner's permission, leave the commit as it is, and tell the owner.
@@ -41,9 +41,9 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 - **Reply to every comment**, saying what changed and in which commit (its short hash), or answering the question. A comment that only asks something gets an answer, not necessarily a change.
 - A fix that changes behaviour users notice is the owner's question, not a quiet fix.
 
-Claude Code sessions get a PR ready for the owner's review with the [`prepare-pr-for-review`](../../.claude/skills/prepare-pr-for-review/SKILL.md) skill: restack, fix the review bot's comments, reply and resolve, and bring the owner whatever needs their choice.
+Coding sessions get a PR ready for the owner's review with the [`prepare-pr-for-review`](../../.agents/skills/prepare-pr-for-review/SKILL.md) skill: restack, fix the review bot's comments, reply and resolve, and bring the owner whatever needs their choice.
 
-### Threads Claude Code sessions may resolve
+### Threads coding sessions may resolve
 - A thread **only the review bot wrote in** (author `github-actions`): once it's fixed, reply with the commit's short hash and resolve it. No need to ask. A nitpick you didn't fix (a small point the bot marks as optional): reply why, then resolve it, since an open thread blocks the merge ([0153](../decisions/0153-2026-11-22-when-sessions-use-github-auto-merge.md)). If it's a disagreement or a choice for the owner, leave it open until the owner answers.
 - A thread **anyone else wrote in**, the owner included: don't reply or resolve until the owner has answered. Show the owner the thread and your planned reply.
 
@@ -63,4 +63,4 @@ Bringing a branch up to date with `main`, or restacking a stack after a merge, *
 - Merge with **Rebase and merge**, or with `gh stack merge <PR number> --rebase` in a stack. Then catch the rest of the stack up with `gh stack sync --prune`.
 - After merging, delete the branch (GitHub does it for merged PRs; `--prune` does it locally), and the PR's `reserve/decision-*` branches. A PR that closes without merging also gets its `reserve/` branches deleted, so its numbers are free again.
 - **What starts a merge:** the owner telling the session the PR is approved and ready to merge, "merge #N", or "merge once CI passes" ([0142](../decisions/0142-2026-11-11-no-auto-fix.md), [0153](../decisions/0153-2026-11-22-when-sessions-use-github-auto-merge.md)). A PR opened as the App also needs the owner's approval on GitHub first ([0137](../decisions/0137-2026-11-10-a-github-app-for-claude-code-sessions.md)). For a PR opened with the owner's own account, the session then does its last checks. The owner can't approve such a PR and the App has no bypass, so the owner merges it on GitHub with their bypass. A session acting as the owner may merge it itself with `--admin` ([0139](../decisions/0139-2026-11-10-how-sessions-get-the-apps-tokens.md), [0143](../decisions/0143-2026-11-11-the-owner-merges-their-own-prs.md)).
-- Claude Code sessions merge with the [`merge-pr`](../../.claude/skills/merge-pr/SKILL.md) skill, which also cleans up after a merge the owner made on GitHub, or after a PR closed without merging.
+- Coding sessions merge with the [`merge-pr`](../../.agents/skills/merge-pr/SKILL.md) skill, which also cleans up after a merge the owner made on GitHub, or after a PR closed without merging.

@@ -1,7 +1,5 @@
 # Musical Chairs
 
-GPT/Codex and Antigravity follow these rules. Read linked role briefs and skills as Markdown if native discovery is unavailable. Use roles as separate passes when delegation is unavailable or unauthorized. Report any missing independent review. Legacy hooks may be inactive. Enforce the same checks manually before acting.
-
 Musical Chairs manages office space: sites, buildings and floors drawn as plans, seats assigned to people and teams, and the org chart. It is a FastAPI backend (`backend/`, Python, uv) and a React frontend (`frontend/`, TypeScript, pnpm). Start with the [README](README.md) for the layout and how to run it.
 
 ## Read these first
@@ -15,6 +13,9 @@ Musical Chairs manages office space: sites, buildings and floors drawn as plans,
 - [backend/README.md](backend/README.md) and [frontend/README.md](frontend/README.md): commands, layout and conventions for each side.
 - [shared/validation-cases/](shared/validation-cases/README.md): plan rules as data, run by both sides.
 
+## Use the workflow skills
+Read the linked skill before starting its workflow. Open its Markdown directly if your client does not discover it. Check that `git config core.hooksPath` says `.githooks` in every checkout.
+
 ## Before you push
 Run the checks for each side you changed, the same ones CI runs (see each side's README): `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy` and `uv run pytest` in `backend/` and in `backup/`; `pnpm lint`, `pnpm format:check`, `pnpm typecheck` and `pnpm test` in `frontend/`. Don't push anything that fails them. If you can't run a check, say so in your reply.
 
@@ -27,4 +28,4 @@ Run the checks for each side you changed, the same ones CI runs (see each side's
 - Every user-facing text exists in **English and Hebrew** (`frontend/src/i18n/`).
 - Write in plain English: short sentences, no jargon the reader needs to look up.
 - **Ask what "done" means** before building, unless the request says. For a small fix whose outcome is plain, state your own and go on. **A review fix that changes behaviour users notice is the owner's question**, never a quiet fix ([0134](docs/decisions/0134-2026-11-09-from-request-to-main.md)).
-- **Rules go in the guides and skills, not in the agent's memory.** Memory keeps only the state of the work, and a new rule until the PR that writes it down merges ([0134](docs/decisions/0134-2026-11-09-from-request-to-main.md)).
+- **Put repository rules in the guides and skills.** Session memory keeps only the state of the work, and a new rule until the PR that writes it down merges ([0134](docs/decisions/0134-2026-11-09-from-request-to-main.md)).

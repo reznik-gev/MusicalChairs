@@ -42,13 +42,13 @@ The review bot's login is `github-actions`. A thread is the bot's only if every 
   language, so the check now accepts any letter.
 
   Co-Authored-By: <owner's name> <owner's email>
-  Co-Authored-By: <actual agent name and verified attribution email, if available>
+  Co-Authored-By: <assistant name> <assistant attribution email>
   ```
   Write it to a file and commit with `git commit -F <file>`: a multi-line `-m` gets mangled in PowerShell. Check `git config core.hooksPath` says `.githooks` (if not, set it), so the hook rejects a bad message. Never use `--no-verify`.
 - **Apply the bot's suggestions locally**, in a commit like the one above. Never use GitHub's "Apply suggestion" button: its commit has no body, and CI's `commit-messages` job fails it.
 - A fix that makes or changes a decision needs a new record ([`record-decision`](../record-decision/SKILL.md)).
 - Where a comment says a test is missing, add it, then check it fails when the code it covers is removed.
-- Run the checks for every side the PR touches (AGENTS.md), then push.
+- Run the checks for every side the PR touches ([AGENTS.md](../../../AGENTS.md)), then push.
 
 ## 5. Reply and resolve
 - Reply to every bot thread you fixed: what changed, and the commit's short hash. Then resolve it (`addPullRequestReviewThreadReply`, then `resolveReviewThread`).
@@ -57,7 +57,7 @@ The review bot's login is `github-actions`. A thread is the bot's only if every 
 - **Read every reply back from GitHub** ([how](../../../docs/guides/git.md#read-back-what-you-post)).
 
 ## 6. Ask the bot to look again
-- If this round changed code or docs, request a fresh review through the configured reviewer when authorized and verify delivery. If unavailable, flag the outstanding review. There's no limit on rounds: the owner decides when to stop.
+- If this round changed code or docs, comment `@claude review` yourself, without asking, and read it back. There's no limit on rounds: the owner decides when to stop.
 - Reply to nitpicks you didn't fix, saying why. A nitpick is a small point the bot marks as optional, not a disagreement or a choice. Then resolve each such thread of the bot's: an open thread blocks the merge. Disagreements and choices stay open until the owner answers, as in step 5 ([0153](../../../docs/decisions/0153-2026-11-22-when-sessions-use-github-auto-merge.md) point 10).
 - Then report (step 7), with CI's state on this round's push, and **stop**. Don't poll, and don't wait for the bot. Go back to step 2 when the owner starts the next round.
 
