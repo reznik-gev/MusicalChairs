@@ -54,16 +54,18 @@ If users or operators notice the change, add a line under `## [Unreleased]` in `
   ## For the owner to check        ← drafts only
   Exactly what to look at, and where.
 
+  <the assistant's attribution line, if your client provides one>
   ```
+- In Claude Code, use `🤖 Generated with [Claude Code](https://claude.com/claude-code)` as the attribution line.
 - **Read the description back** (`gh pr view N --json body`) and check it arrived as written.
 
 ## 5. Watch it
-- Link the PR to this session if your client supports it, and verify the PR and CI status.
+- Link the PR to this session if your client supports it. In Claude Code, call `get_status`, then `bind_pr` if it doesn't report this PR. Verify the PR and CI status.
 - **Don't turn on Auto-fix**, for any PR, and don't ask the owner to. The owner starts each review round by saying "prepare #N" ([0142](../../../docs/decisions/0142-2026-11-11-no-auto-fix.md)).
 - Don't turn on auto-merge or auto-archive: those are [`merge-pr`](../merge-pr/SKILL.md)'s. It turns on auto-merge only on the owner's go-ahead to merge ([0153](../../../docs/decisions/0153-2026-11-22-when-sessions-use-github-auto-merge.md)).
 
 ## 6. Report
 - The PR's link, whether it's a draft, and whether CI is running.
-- For a draft: what the owner should check, with the screenshots. When the owner OKs it, `gh pr ready N`.
+- For a draft: what the owner should check, with the screenshots (use `SendUserFile` in Claude Code). When the owner OKs it, `gh pr ready N`.
 - For a ready PR: the bot is reviewing it. Handle its comments with [`prepare-pr-for-review`](../prepare-pr-for-review/SKILL.md).
 - Auto-fix is off, so neither the bot's review nor a CI failure wakes the session. The owner says "prepare #N" when the review is in, and tells the session if CI fails.

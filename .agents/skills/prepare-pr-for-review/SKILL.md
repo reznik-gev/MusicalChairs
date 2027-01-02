@@ -29,7 +29,7 @@ The review bot's login is `github-actions`. A thread is the bot's only if every 
 - **A disagreement:** the bot is wrong, or its fix would break something or go against a record. Don't change the code. Explain why to the owner in step 7.
 - **A choice:** scope, order or behaviour users notice. **A fix that would change behaviour users notice is always a choice**, even when the bot is right. Bring it to the owner, one question at a time.
 - **The owner's comment:** the owner asked for this round, so sort it like the bot's: a fix, a disagreement or a choice. If it's unclear, ask. Reply when you've fixed it, but leave resolving it to the owner.
-- **Someone else's thread:** another person wrote in it. Don't reply or resolve. Bring it to the owner, and reply once they've answered.
+- **Someone else's thread:** someone other than the owner or the bot wrote in it. This takes precedence even when the owner also wrote in the thread. Don't reply or resolve. Bring it to the owner, and reply once they've answered.
 
 ## 4. Fix
 - Fixes go in **new commits** named "Review on #N: …". Never amend or squash reviewed commits.
@@ -52,7 +52,7 @@ The review bot's login is `github-actions`. A thread is the bot's only if every 
 
 ## 5. Reply and resolve
 - Reply to every bot thread you fixed: what changed, and the commit's short hash. Then resolve it (`addPullRequestReviewThreadReply`, then `resolveReviewThread`).
-- Reply to every thread of the owner's you fixed the same way, but don't resolve it.
+- Reply to the owner's comments you fixed in threads where only the owner and the bot wrote, using the same format. The owner resolves those threads.
 - Leave disagreements, choices and other people's threads open until the owner answers. Then reply with the answer and what changed, and resolve it if it's the bot's.
 - **Read every reply back from GitHub** ([how](../../../docs/guides/git.md#read-back-what-you-post)).
 
