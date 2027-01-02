@@ -29,3 +29,10 @@ Run the checks for each side you changed, the same ones CI runs (see each side's
 - Write in plain English: short sentences, no jargon the reader needs to look up.
 - **Ask what "done" means** before building, unless the request says. For a small fix whose outcome is plain, state your own and go on. **A review fix that changes behaviour users notice is the owner's question**, never a quiet fix ([0134](docs/decisions/0134-2026-11-09-from-request-to-main.md)).
 - **Put repository rules in the guides and skills.** Session memory keeps only the state of the work, and a new rule until the PR that writes it down merges ([0134](docs/decisions/0134-2026-11-09-from-request-to-main.md)).
+
+## Code Review Guidelines
+When reviewing a pull request (including automated Codex Cloud reviews, [0163](docs/decisions/0163-2027-01-02-codex-cloud-pr-reviews.md)):
+1. **Guides and decisions first.** Flag anything that breaks a linked guide (including the review checklist in [docs/guides/testing.md](docs/guides/testing.md) for PRs with tests) or goes against an accepted record in [docs/decisions/](docs/decisions/README.md). Name the rule and link the file. Examples: test data defined inside a test body; an accepted decision record edited instead of superseded; a product or technical choice without a decision record; user-facing text missing English or Hebrew; review fixes squashed into reviewed commits; commit messages missing a user-facing summary or body.
+2. **Maintainability.** Flag duplication that should be shared, unclear names, functions doing several jobs, dead or speculative code, comments that don't match the code, and tests checking implementation details over behaviour.
+3. **Clear bugs.** Report bugs noticed along the way.
+4. **Skip linter territory and noise.** Ignore anything `ruff`, `mypy`, ESLint, Prettier, or `tsc` already enforce, and pure style preferences no guide states. Don't repeat points already raised on the PR unless the latest commits didn't address them. Write in plain English: short sentences, no jargon.

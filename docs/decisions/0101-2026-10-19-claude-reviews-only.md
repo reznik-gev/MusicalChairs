@@ -1,7 +1,7 @@
 # 0101 — Claude on GitHub reviews; it doesn't write code
 
 - **Date:** 2026-10-19
-- **Status:** Accepted
+- **Status:** Superseded by 0163
 - **Supersedes:** [0100](0100-2026-10-19-claude-bot-tools.md), except that the bot still reads with read-only `git` and `gh` commands and searches the web.
 - **Refined by:** [0134](0134-2026-11-09-from-request-to-main.md) (the session asks for re-reviews, up to three bot rounds)
 
