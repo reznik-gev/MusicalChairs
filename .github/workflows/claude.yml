@@ -77,4 +77,4 @@ jobs:
             certain fix, post it as an inline comment with a GitHub suggestion block on the exact
             lines, so the owner can apply it with one click. Read the whole PR first: its
             description, all comments and review threads (gh api repos/{owner}/{repo}/pulls/N/comments),
-            the diff, and the code around it. Follow CLAUDE.md and the guides it links."
+            the diff, and the code around it. Follow AGENTS.md and the guides it links."

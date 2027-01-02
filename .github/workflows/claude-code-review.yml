@@ -48,7 +48,7 @@ jobs:
             You review only. Never edit files, commit or push.
 
             ## Read first
-            1. CLAUDE.md, and every guide it links that applies to what the PR touches. The
+            1. AGENTS.md, and every guide it links that applies to what the PR touches. The
                "Review checklist" in docs/guides/testing.md is required for any PR with tests.
             2. docs/decisions/README.md, and every decision the PR names or whose area it touches.
             3. The PR: description, commits (`gh pr view N --json commits`), every comment and
