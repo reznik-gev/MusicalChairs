@@ -22,7 +22,7 @@ Read every unresolved review thread and every PR comment, with the author of eac
 ```bash
 gh api graphql -f query='query{repository(owner:"reznik-gev",name:"MusicalChairs"){pullRequest(number:N){reviewThreads(first:50){nodes{id isResolved path line comments(first:20){nodes{author{login} body}}}}}}}'
 ```
-The review bot's login is `github-actions`. A thread is the bot's only if every comment in it is the bot's.
+The review bot's login is `chatgpt-codex-connector` (or `github-actions` on older PRs). A thread is the bot's only if every comment in it is the bot's.
 
 ## 3. Sort each comment
 - **A fix:** the bot is right, and the change is clear. Make it.
@@ -57,7 +57,7 @@ The review bot's login is `github-actions`. A thread is the bot's only if every 
 - **Read every reply back from GitHub** ([how](../../../docs/guides/git.md#read-back-what-you-post)).
 
 ## 6. Ask the bot to look again
-- If this round changed code or docs, comment `@claude review` yourself, without asking, and read it back. There's no limit on rounds: the owner decides when to stop.
+- If this round changed code or docs, comment `@codex review` yourself, without asking, and read it back. There's no limit on rounds: the owner decides when to stop.
 - Reply to nitpicks you didn't fix, saying why. A nitpick is a small point the bot marks as optional, not a disagreement or a choice. Then resolve each such thread of the bot's: an open thread blocks the merge. Disagreements and choices stay open until the owner answers, as in step 5 ([0153](../../../docs/decisions/0153-2026-11-22-when-sessions-use-github-auto-merge.md) point 10).
 - Then report (step 7), with CI's state on this round's push, and **stop**. Don't poll, and don't wait for the bot. Go back to step 2 when the owner starts the next round.
 
